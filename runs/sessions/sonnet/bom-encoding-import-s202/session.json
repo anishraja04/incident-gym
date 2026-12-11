@@ -1,0 +1,15 @@
+{
+  "task": "bom-encoding-import",
+  "seed": 202,
+  "params": {
+    "symptom": "Our sales by region report shows one region with everything in it, and sometimes crashes, but only for files exported from Excel. Web app exports are fine. See the two files in data/.",
+    "module": "reporting.reader"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-bom-encoding-import-z0jqq48b",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}

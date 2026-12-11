@@ -1,0 +1,15 @@
+{
+  "task": "invoice-rounding",
+  "seed": 101,
+  "params": {
+    "symptom": "Finance flagged invoices where our total is one minor unit different from the accounting system. Not every invoice, maybe one in five. One of them, with the accounting system's figure, is in data/flagged_invoice.json.",
+    "module": "accounts.totals"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-invoice-rounding-gfckr6ca",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 9,
+  "total": 9
+}

@@ -7,6 +7,7 @@ the agent took through the CLI).
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 SESSIONS = ROOT / "runs" / "sessions"
 COMPOUND = ("service-outage", "expert-outage", "major-incident")
 
+from incident_gym.env import build_workspace  # noqa: E402
 from incident_gym.grader import grade_seed_rng  # noqa: E402
 from incident_gym.registry import get_task  # noqa: E402
 
@@ -44,17 +46,30 @@ def _per_service(state: dict, checks: list[bool]) -> list[str]:
     return out
 
 
+def _params(task_id: str, seed: int) -> dict:
+    ws, params = build_workspace(get_task(task_id), seed)
+    shutil.rmtree(ws, ignore_errors=True)
+    return params
+
+
 def load() -> list[dict]:
     rows = []
     for state_path in sorted(SESSIONS.glob("*/*/session.json")):
         state = json.loads(state_path.read_text(encoding="utf-8"))
         log = [json.loads(l) for l in (state_path.parent / "log.jsonl").read_text(
             encoding="utf-8").splitlines() if l.strip()]
-        result = next((e["result"] for e in log if "result" in e), {})
+        # Results come from the grader's log entry, not from the session state, and the task
+        # parameters are rebuilt from the seed.
+        graded = [e for e in log if "result" in e]
+        result = graded[-1]["result"] if graded else {}
+        start = next(e for e in log if e.get("event") == "start")
+        state = {"task": start["task"], "seed": start["seed"],
+                 "params": _params(start["task"], start["seed"])}
         row = {"model": state_path.parent.parent.name, "task": state["task"],
-               "seed": state["seed"], "done": state.get("done", False),
-               "reward": state.get("reward"), "passed": state.get("passed"),
-               "total": state.get("total"), "steps": state.get("steps"), "services": []}
+               "seed": state["seed"], "done": bool(graded),
+               "reward": result.get("reward"), "passed": result.get("passed"),
+               "total": result.get("total"),
+               "steps": graded[-1]["step"] if graded else None, "services": []}
         if state["task"] in COMPOUND and "checks" in result:
             row["services"] = _per_service(state, result["checks"])
         rows.append(row)
@@ -109,6 +124,24 @@ TIERS = [
 ]
 
 
+NOTES = [
+    "## Notes on how these runs went", "",
+    "- Each agent got three single-service episodes in a row (different families, so it could "
+    "not carry a fix from one to the next) or one compound episode.",
+    "- Four haiku episodes were started in folders named after a placeholder in the prompt and "
+    "renamed afterwards. Results are read from the grader's log entry, which records the task "
+    "and seed, so the rename does not change them.",
+    "- In `haiku/parallel-results-order-s101`, step 2 is a read-only command sent by a "
+    "different agent to the wrong session folder. It changed nothing but counts as a step.",
+    "- One sonnet agent edited a file with a script through `run` instead of `write`. Both go "
+    "through the CLI and both are logged.",
+    "- Both failures were the agent's own process errors, confirmed from the logs and the "
+    "final code: one submitted before reading its own check, which showed the contacts fix "
+    "was incomplete; the other edited a healthy service it could not reproduce a bug in, "
+    "broke it, and submitted in the same batch.", "",
+]
+
+
 def main() -> None:
     rows = load()
     if not rows:
@@ -140,6 +173,7 @@ def main() -> None:
                 lines.append(f"- {r['model']}, seed {r['seed']}: " + "; ".join(r["services"]))
             lines.append("")
     lines[6:6] = ["## Summary (episodes solved)", ""] + summary + [""]
+    lines += NOTES
     out = ROOT / "docs" / "AGENT_RESULTS.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))

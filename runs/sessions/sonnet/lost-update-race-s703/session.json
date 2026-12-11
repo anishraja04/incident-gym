@@ -1,0 +1,16 @@
+{
+  "task": "lost-update-race",
+  "seed": 703,
+  "params": {
+    "symptom": "Last night's flash sale sold more units of A1 than we had. Stock showed 0 afterwards, but the orders add up to more than the starting stock. A restock that went in during the sale also seems to have only partly arrived.",
+    "module": "stock.reservations",
+    "workers": 6
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-lost-update-race-yhb79tks",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

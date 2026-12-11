@@ -1,0 +1,16 @@
+{
+  "task": "wrong-service-blamed",
+  "seed": 703,
+  "params": {
+    "symptom": "The daily orders dashboard is off for our partners in India: late-evening orders show up on the wrong day, so daily totals do not match the partner's own report. Please fix the daily report.",
+    "module": "reports.daily",
+    "region": "India"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-wrong-service-blamed-4o96ydqa",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

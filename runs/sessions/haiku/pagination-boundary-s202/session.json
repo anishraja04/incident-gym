@@ -1,0 +1,15 @@
+{
+  "task": "pagination-boundary",
+  "seed": 202,
+  "params": {
+    "symptom": "Big customers say their synced contact list has the first few dozen contacts twice and is missing people further down. Small accounts look fine.",
+    "module": "contacts.client"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-pagination-boundary-g4_1zzzm",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 7,
+  "total": 7
+}

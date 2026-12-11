@@ -1,0 +1,16 @@
+{
+  "task": "wrong-service-blamed",
+  "seed": 701,
+  "params": {
+    "symptom": "Partner in India says our daily order counts never match theirs. The totals over a month match, but individual days are off. Looks like a bug in the daily report.",
+    "module": "reports.daily",
+    "region": "India"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-wrong-service-blamed-buat97v4",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

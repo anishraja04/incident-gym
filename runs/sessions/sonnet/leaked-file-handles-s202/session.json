@@ -1,0 +1,15 @@
+{
+  "task": "leaked-file-handles",
+  "seed": 202,
+  "params": {
+    "symptom": "The nightly scan crashed again on one corrupted log, so the report for every other file was lost too. The worker that runs it also starts failing with 'Too many open files' after a few nights. logs/worker-2.log is one of the files from last night.",
+    "module": "audit.scan"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-leaked-file-handles-og8ncno2",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 5,
+  "total": 5
+}

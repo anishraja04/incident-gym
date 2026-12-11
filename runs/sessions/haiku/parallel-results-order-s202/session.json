@@ -1,0 +1,15 @@
+{
+  "task": "parallel-results-order",
+  "seed": 202,
+  "params": {
+    "symptom": "Since we raised the worker count from 1 to 4, customers see results attached to the wrong records. Some batches also fail completely when a single item is bad, which never used to lose the whole batch.",
+    "module": "thumbs.batch"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-parallel-results-order-rb0wk6o0",
+  "steps": 7,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 5,
+  "total": 5
+}

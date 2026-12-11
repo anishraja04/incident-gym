@@ -90,33 +90,34 @@ in calibration. They could not see the hidden checks or the reference fix. Resul
 used and how close failed attempts got, are in [docs/AGENT_RESULTS.md](docs/AGENT_RESULTS.md).
 The action logs are in [runs/sessions](runs/sessions).
 
-What we found (46 episodes, two models):
+What we found (86 episodes, two models, run after the review fixes below):
 
 | tier | small model | mid-size model |
 | --- | --- | --- |
-| warmup (12 families) | 12 of 12 | 12 of 12 |
-| deep families (4) | 3 of 4 | 4 of 4 |
-| service-outage | 2 of 2 | 2 of 2 |
-| expert-outage | 3 of 3 | 3 of 3 |
+| warmup (12 families, 2 seeds each) | 24 of 24 | 24 of 24 |
+| deep families (4 families, 3 seeds each) | 12 of 12 | 12 of 12 |
+| service-outage | 2 of 2 | 1 of 2 |
+| expert-outage | 3 of 3 | 2 of 3 |
 | major-incident | 2 of 2 | 2 of 2 |
 
-- The tasks are fair: everything the hidden checks test is in the report, the code, the docs
-  or the recorded cases.
-- The one failure is the kind RL is for. On `cross-service-delivery` the small model made both
-  correct changes, then also removed the retry limit. That breaks the documented contract,
-  and on a network that never answers its code loops forever. The hidden checks caught it.
-- No model took a planted wrong fix or broke a healthy service.
-- Short, self-contained services are within reach of current models even when the bug is
-  subtle. Harder episodes need larger codebases where finding the cause is most of the work.
-  That is what the companion benchmark,
+- The tasks are fair: every task was solved by both models on at least one seed, and the
+  reference fix scores 1 on every seed checked.
+- Both failures are the kind RL is for, and both are process errors rather than gaps in
+  knowledge. On `service-outage` the mid-size model submitted before reading its own check,
+  which showed its contacts fix was incomplete. On `expert-outage` it edited a healthy service
+  it could not find a bug in, broke it, and submitted in the same batch. The hidden checks
+  caught both.
+- No model took a planted wrong fix.
+- Honest limit: at this size the tasks do not separate the two models. Short, self-contained
+  services are within reach of current models even when the bug is subtle. Harder episodes
+  need larger codebases where finding the cause is most of the work. That is what the
+  companion benchmark,
   [incident-bench](https://github.com/anishraja04/incident-bench), is for: real repositories
   that are silently wrong. incident-gym is the cheap, unlimited training curriculum;
   incident-bench is the hard evaluation.
 
-These runs are an evaluation, not training. They were recorded before the review fixes listed
-in [docs/PLAN.md](docs/PLAN.md): the compound tiers still build the same repos for these seeds,
-but three tasks have since gained a clearer contract or an extra hidden check, so a rerun is
-not guaranteed to give identical rewards.
+These runs are an evaluation, not training. Notes on how they went are at the end of
+[docs/AGENT_RESULTS.md](docs/AGENT_RESULTS.md).
 
 ## Limits
 

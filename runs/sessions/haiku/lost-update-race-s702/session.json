@@ -1,0 +1,16 @@
+{
+  "task": "lost-update-race",
+  "seed": 702,
+  "params": {
+    "symptom": "During busy periods stock numbers drift: we oversell, and restocks that the warehouse confirmed do not fully show up. Quiet periods are fine. Someone suggested adding a lock.",
+    "module": "seats.reservations",
+    "workers": 8
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-lost-update-race-iuvo5osb",
+  "steps": 9,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}
