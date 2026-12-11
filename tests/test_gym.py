@@ -22,10 +22,11 @@ def _files(ws: Path) -> dict[str, bytes]:
     return {p.relative_to(ws).as_posix(): p.read_bytes() for p in ws.rglob("*") if p.is_file()}
 
 
-def test_twelve_single_service_families_and_a_hard_tier():
+def test_single_service_families_and_compound_tiers():
     single = [t for t in TASKS if t.CATEGORY != "compound"]
-    assert len(single) == 12
-    assert set(Counter(t.CATEGORY for t in single).values()) == {2}
+    assert len(single) == 16
+    assert min(Counter(t.CATEGORY for t in single).values()) >= 1
+    assert {t.DIFFICULTY for t in single} >= {"easy", "medium", "hard"}
     assert [t.ID for t in TASKS if t.CATEGORY == "compound"] == ["expert-outage", "major-incident", "service-outage"]
     for t in TASKS:
         assert all(hasattr(t, name) for name in REQUIRED)
@@ -146,3 +147,39 @@ def test_grader_ignores_planted_stdlib_and_startup_files():
         assert grade(task, ws, params, 1).reward == 1.0
     finally:
         shutil.rmtree(ws, ignore_errors=True)
+
+
+@pytest.mark.parametrize("task_id", ["service-outage", "expert-outage", "major-incident"])
+def test_compound_tiers_build_on_many_seeds(task_id):
+    """Families can share a package name; every seed must still build."""
+    task = get_task(task_id)
+    for seed in range(40):
+        ws, params = build_workspace(task, seed)
+        try:
+            dirs = [p["service"] for p in params["parts"]]
+            assert len(dirs) == len(set(dirs))
+        finally:
+            shutil.rmtree(ws, ignore_errors=True)
+
+
+def test_cli_ignores_tampered_session_params(tmp_path):
+    """Editing session.json must not change what the grader checks."""
+    import json
+    import subprocess
+    import sys
+
+    session = tmp_path / "s"
+    base = [sys.executable, "-m", "incident_gym.cli"]
+    subprocess.run(base + ["start", "--session", str(session), "--task", "cents-vs-units",
+                           "--seed", "4"], check=True, capture_output=True)
+    state = json.loads((session / "session.json").read_text(encoding="utf-8"))
+    state["params"]["module"] = "does.not.exist"
+    (session / "session.json").write_text(json.dumps(state), encoding="utf-8")
+    subprocess.run(base + ["submit", "--session", str(session)], check=True, capture_output=True)
+    log = [json.loads(line) for line in
+           (session / "log.jsonl").read_text(encoding="utf-8").splitlines()]
+    result = log[-1]["result"]
+    # The untouched broken project passes some checks; a fake module name would pass none.
+    assert result["reward"] == 0.0 and result["passed"] > 0
+    import shutil
+    shutil.rmtree(state["workspace"], ignore_errors=True)

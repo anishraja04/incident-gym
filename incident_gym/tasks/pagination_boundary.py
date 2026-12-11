@@ -16,20 +16,24 @@ ENTRY = ("client", "fetch_all")
 PACKAGES = ["crmsync", "contacts", "directory"]
 
 API = '''
-class GraderApi:
-    def __init__(self, records):
-        self.records = records
-        self.calls = 0
+def GraderApi(records):
+    """The records live in this closure, so the client can only reach them by paging."""
+    state = {"calls": 0}
 
-    def list_contacts(self, page, per_page):
-        self.calls += 1
-        if self.calls > 500:
-            raise RuntimeError("too many requests")
-        page = max(1, int(page))
-        start = (page - 1) * per_page
-        chunk = self.records[start:start + per_page]
-        items = [{"id": r["id"], "name": r["name"]} for r in chunk if not r["archived"]]
-        return {"items": items, "has_more": start + per_page < len(self.records)}
+    class Api:
+        __slots__ = ()
+
+        def list_contacts(self, page, per_page):
+            state["calls"] += 1
+            if state["calls"] > 500:
+                raise RuntimeError("too many requests")
+            page = max(1, int(page))
+            start = (page - 1) * per_page
+            chunk = records[start:start + per_page]
+            items = [{"id": r["id"], "name": r["name"]} for r in chunk if not r["archived"]]
+            return {"items": items, "has_more": start + per_page < len(records)}
+
+    return Api()
 '''
 
 

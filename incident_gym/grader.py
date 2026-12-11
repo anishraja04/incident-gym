@@ -69,7 +69,7 @@ def grade(task: ModuleType, workspace: Path, params: dict, seed: int,
             outcome = {"probe": index, "ok": False, "reason": ""}
             try:
                 proc = subprocess.run(
-                    [sys.executable, "-I", "-B", str(PROBE_SCRIPT), str(call_path),
+                    [sys.executable, "-I", "-S", "-B", str(PROBE_SCRIPT), str(call_path),
                      str(Path(workspace).resolve()), str(probe_dir)],
                     cwd=probe_dir, capture_output=True, text=True, encoding="utf-8",
                     errors="replace", timeout=timeout, env=_child_env(),

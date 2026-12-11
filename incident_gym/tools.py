@@ -49,7 +49,8 @@ def _clip(text: str) -> str:
 def inside(workspace: Path, rel: str) -> Path:
     """Resolve a path and refuse anything outside the workspace."""
     root = Path(workspace).resolve()
-    target = (root / rel).resolve()
+    # Treat "\" as a separator everywhere, so a Windows-style path means the same on Linux.
+    target = (root / rel.replace("\\", "/")).resolve()
     if target != root and root not in target.parents:
         raise ToolError(f"path is outside the project folder: {rel}")
     return target

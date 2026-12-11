@@ -47,7 +47,7 @@ def build(rng: random.Random, ws: Path) -> dict:
 
         A file with a malformed line is skipped as a whole: none of its lines are counted,
         and it is reported in bad_files as {file name: number of the first bad line}, counting
-        from 1. The scan always continues with the next file.
+        from 1. The key is the bare file name with no folders, for example "worker-2.log". The scan always continues with the next file.
         """
 
         LEVELS = {"DEBUG", "INFO", "WARN", "ERROR"}

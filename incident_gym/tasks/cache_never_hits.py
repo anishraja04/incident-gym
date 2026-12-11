@@ -111,7 +111,8 @@ def build(rng: random.Random, ws: Path) -> dict:
            fetched again.
         4. The cache holds at most `max_entries` quotes. When a new quote would go over the
            limit, the least recently used one is dropped. Serving a quote from the cache
-           counts as using it.
+           counts as using it. An expired quote still holds its place until it is fetched
+           again or dropped as least recently used; there is no separate purge.
         5. `request_id` and `sent_at` are for logging only.
 
         Run the tests with `python -m unittest discover -s tests`

@@ -85,9 +85,15 @@ def _rate(rows: list[dict]) -> str:
     return f"{solved} of {len(done)}" if done else "0 of 0"
 
 
+DEEP = ("lost-update-race", "cross-service-delivery", "slow-nightly-job", "wrong-service-blamed")
+
 TIERS = [
     ("Warmup tier: one service, one bug", None,
      "Each episode is one small service with one bug and its rules written in the README."),
+    ("Deep families: one repo, one hard bug", DEEP,
+     "Bugs where the obvious fix fails: a race across worker processes, a fix that needs both "
+     "sides of a service boundary, a job that is quadratic in two places, and a report that "
+     "blames the wrong service."),
     ("Hard tier: service-outage", "service-outage",
      "One repo with four services. Three are broken; the fourth was fixed already and shows up "
      "in the handover as an unconfirmed report. Reward is 1 only if all four services pass "
@@ -117,14 +123,18 @@ def main() -> None:
              "the mid-size one). This is an evaluation, not training.", ""]
     summary = ["| tier | " + " | ".join(models) + " |", "| --- |" + " --- |" * len(models)]
     for title, task_id, blurb in TIERS:
-        tier = [r for r in rows if (r["task"] == task_id if task_id else
-                                    r["task"] not in COMPOUND)]
+        if isinstance(task_id, tuple):
+            tier = [r for r in rows if r["task"] in task_id]
+        elif task_id:
+            tier = [r for r in rows if r["task"] == task_id]
+        else:
+            tier = [r for r in rows if r["task"] not in COMPOUND and r["task"] not in DEEP]
         if not any(r["done"] for r in tier):
             continue
         summary.append(f"| {title.split(':')[0]} | " + " | ".join(
             _rate([r for r in tier if r["model"] == m]) for m in models) + " |")
         lines += [f"## {title}", "", blurb, ""] + _table(tier, models) + [""]
-        if task_id:
+        if isinstance(task_id, str):
             lines += ["Per service:", ""]
             for r in sorted(tier, key=lambda r: (r["seed"], r["model"])):
                 lines.append(f"- {r['model']}, seed {r['seed']}: " + "; ".join(r["services"]))
