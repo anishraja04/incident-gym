@@ -44,5 +44,8 @@ jobs:
             broken=$(run "bash /tests/test.sh >/dev/null; cat /logs/verifier/reward.txt")
             fixed=$(run "bash /solution/solve.sh && bash /tests/test.sh >/dev/null; cat /logs/verifier/reward.txt")
             echo "$name broken=$broken fixed=$fixed"
-            [ "$broken" = "0.0" ] && [ "$fixed" = "1.0" ]
+            if [ "$broken" != "0.0" ] || [ "$fixed" != "1.0" ]; then
+              run "bash /solution/solve.sh && bash /tests/test.sh" | grep -v ": ok" || true
+              exit 1
+            fi
           done
