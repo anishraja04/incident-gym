@@ -1,0 +1,6 @@
+{"step": 0, "event": "start", "task": "parallel-results-order", "seed": 202, "time": 1796970522.718}
+{"step": 1, "action": {"tool": "run", "cmd": "cat README.md CHANGELOG.md thumbs/*.py tests/test_batch.py"}, "time": 1796970527.937}
+{"step": 2, "action": {"tool": "write", "path": "thumbs/batch.py", "chars": 772}, "time": 1796970533.552}
+{"step": 3, "action": {"tool": "run", "cmd": "python -c \"from thumbs.batch import process_all; print(process_all([{'id':'a','cost_ms':100},{'id':'b','bad':1},{'id':'c'}],4))\"; python -m unittest discover -s tests 2>&1 | tail -2"}, "time": 1796970534.124}
+{"step": 4, "action": {"tool": "submit"}, "time": 1796970541.01}
+{"step": 4, "result": {"reward": 1.0, "passed": 5, "total": 5}, "time": 1796970544.152}

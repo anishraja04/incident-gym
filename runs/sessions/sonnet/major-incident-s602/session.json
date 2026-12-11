@@ -1,0 +1,133 @@
+{
+  "task": "major-incident",
+  "seed": 602,
+  "params": {
+    "symptom": "On-call notes, unresolved. Support forwarded the reports below. Check each one before changing anything; customers are not always right about the cause.\n\n1. A customer says our February figures are wrong. Every row imports without an error and the amounts themselves are right, but the monthly totals do not match their own records. Their export is in data/sample_export.csv.\n2. A supplier file with one bad row crashed the import, but the rows before it were already saved. Now stock levels are half old and half new, and the supplier cannot tell which rows to fix because we only ever report the first problem.\n3. We changed a setting in the config file and the service ignored it, and every other setting in the file, without a single warning. Turned out one line had a bad value.\n4. Contact counts after the nightly sync do not match the CRM for larger accounts. Some contacts show up twice and some never arrive at all.\n5. Since we raised the worker count from 1 to 4, customers see results attached to the wrong records. Some batches also fail completely when a single item is bad, which never used to lose the whole batch.\n6. Duplicate charges again. Every case lines up with gateway timeouts in our logs. We cannot just stop retrying: most timeouts are blips and the retry is what saves the sale.\n\nOne more, possibly a user mistake: Two problems with the log scan, maybe related: one bad line in one file kills the whole night's report, and the worker process slowly runs out of file handles. Sample logs are in logs/.\n\nReported once, nobody else has seen it: Finance says almost every order since the promotions launch got free shipping and the 5% bulk discount, including small orders that should not qualify. A single mug order got both.",
+    "module": "services.ledger_import.ledger_import.importer",
+    "parts": [
+      {
+        "family": "partial-batch-commit",
+        "service": "warehouse",
+        "seed": 644658723,
+        "healthy": false,
+        "params": {
+          "symptom": "A supplier file with one bad row crashed the import, but the rows before it were already saved. Now stock levels are half old and half new, and the supplier cannot tell which rows to fix because we only ever report the first problem.",
+          "module": "warehouse.loader",
+          "allowed": [
+            "DEL-2",
+            "HYD-3",
+            "MAA-1"
+          ]
+        }
+      },
+      {
+        "family": "date-format-per-file",
+        "service": "ledger_import",
+        "seed": 37197249,
+        "healthy": false,
+        "params": {
+          "symptom": "A customer says our February figures are wrong. Every row imports without an error and the amounts themselves are right, but the monthly totals do not match their own records. Their export is in data/sample_export.csv.",
+          "module": "ledger_import.importer",
+          "_layout": [
+            ",",
+            [
+              "date",
+              "amount"
+            ]
+          ]
+        }
+      },
+      {
+        "family": "parallel-results-order",
+        "service": "scoring",
+        "seed": 150585894,
+        "healthy": false,
+        "params": {
+          "symptom": "Since we raised the worker count from 1 to 4, customers see results attached to the wrong records. Some batches also fail completely when a single item is bad, which never used to lose the whole batch.",
+          "module": "scoring.batch"
+        }
+      },
+      {
+        "family": "config-silent-defaults",
+        "service": "svcconfig",
+        "seed": 543332332,
+        "healthy": false,
+        "params": {
+          "symptom": "We changed a setting in the config file and the service ignored it, and every other setting in the file, without a single warning. Turned out one line had a bad value.",
+          "module": "svcconfig.config",
+          "defaults": {
+            "db_url": "sqlite:///local.db",
+            "debug": false,
+            "log_level": "info",
+            "port": 8080,
+            "region": "ap-south-1",
+            "timeout_s": 30
+          }
+        }
+      },
+      {
+        "family": "retry-double-charge",
+        "service": "checkout",
+        "seed": 1051468753,
+        "healthy": false,
+        "params": {
+          "symptom": "Duplicate charges again. Every case lines up with gateway timeouts in our logs. We cannot just stop retrying: most timeouts are blips and the retry is what saves the sale.",
+          "module": "checkout.client",
+          "errors": "checkout.errors",
+          "attempts": 4
+        }
+      },
+      {
+        "family": "pagination-boundary",
+        "service": "crmsync",
+        "seed": 1956340705,
+        "healthy": false,
+        "params": {
+          "symptom": "Contact counts after the nightly sync do not match the CRM for larger accounts. Some contacts show up twice and some never arrive at all.",
+          "module": "crmsync.client"
+        }
+      },
+      {
+        "family": "leaked-file-handles",
+        "service": "logscan",
+        "seed": 1143445216,
+        "healthy": true,
+        "params": {
+          "symptom": "Two problems with the log scan, maybe related: one bad line in one file kills the whole night's report, and the worker process slowly runs out of file handles. Sample logs are in logs/.",
+          "module": "logscan.scan"
+        }
+      },
+      {
+        "family": "cents-vs-units",
+        "service": "shop",
+        "seed": 1481521504,
+        "healthy": true,
+        "params": {
+          "symptom": "Finance says almost every order since the promotions launch got free shipping and the 5% bulk discount, including small orders that should not qualify. A single mug order got both.",
+          "module": "shop.checkout",
+          "prices": {
+            "TEA-250": 77600,
+            "MUG-01": 147600,
+            "KETTLE": 33799,
+            "FILTER-3": 43150,
+            "BEANS-1K": 145700,
+            "SPOON": 166750,
+            "TRAY": 108950,
+            "CADDY": 111400
+          },
+          "free_ship": 999,
+          "bulk_over": 2500,
+          "pct": 5,
+          "fee": 79
+        }
+      }
+    ]
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-major-incident-sxrwiyvj",
+  "steps": 11,
+  "max_steps": 30,
+  "done": true,
+  "reward": 1.0,
+  "passed": 55,
+  "total": 55
+}

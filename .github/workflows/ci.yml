@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Calibrate every task on ten seeds
+        run: incident-gym calibrate --seeds 0-9
+
+  harbor-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: incident-gym export-harbor --out harbor-out --seeds 0
+      - name: Build each task image, then grade broken and fixed inside it with no network
+        run: |
+          set -e
+          for task in harbor-out/*/; do
+            name=$(basename "$task")
+            docker build -q -t "ig-$name" "$task/environment" > /dev/null
+            run() {
+              docker run --rm --network none -v "$PWD/$task/tests:/tests:ro" \
+                -v "$PWD/$task/solution:/solution:ro" "ig-$name" bash -c "$1"
+            }
+            broken=$(run "bash /tests/test.sh >/dev/null; cat /logs/verifier/reward.txt")
+            fixed=$(run "bash /solution/solve.sh && bash /tests/test.sh >/dev/null; cat /logs/verifier/reward.txt")
+            echo "$name broken=$broken fixed=$fixed"
+            [ "$broken" = "0.0" ] && [ "$fixed" = "1.0" ]
+          done
