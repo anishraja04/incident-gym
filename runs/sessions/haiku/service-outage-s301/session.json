@@ -1,0 +1,64 @@
+{
+  "task": "service-outage",
+  "seed": 301,
+  "params": {
+    "symptom": "Handover from the overnight on-call. The release went out yesterday and support collected these reports. Some may be wrong. Please sort it out before the morning sync.\n\n1. A customer says our September figures are wrong. Every row imports without an error and the amounts themselves are right, but the monthly totals do not match their own records. Their export is in data/sample_export.csv.\n2. The nightly scan crashed again on one corrupted log, so the report for every other file was lost too. The worker that runs it also starts failing with 'Too many open files' after a few nights. logs/worker-2.log is one of the files from last night.\n3. Batch results get mixed up between items when the batch runs in parallel. Also, one bad item makes the whole batch fail. Both started after we switched to the thread pool.\n\nOne more, possibly a user mistake: Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+    "module": "services.ledger_import.ledger_import.importer",
+    "parts": [
+      {
+        "family": "date-format-per-file",
+        "service": "ledger_import",
+        "seed": 1851897937,
+        "healthy": false,
+        "params": {
+          "symptom": "A customer says our September figures are wrong. Every row imports without an error and the amounts themselves are right, but the monthly totals do not match their own records. Their export is in data/sample_export.csv.",
+          "module": "ledger_import.importer",
+          "_layout": [
+            ",",
+            [
+              "date",
+              "amount"
+            ]
+          ]
+        }
+      },
+      {
+        "family": "parallel-results-order",
+        "service": "thumbs",
+        "seed": 429431115,
+        "healthy": false,
+        "params": {
+          "symptom": "Batch results get mixed up between items when the batch runs in parallel. Also, one bad item makes the whole batch fail. Both started after we switched to the thread pool.",
+          "module": "thumbs.batch"
+        }
+      },
+      {
+        "family": "leaked-file-handles",
+        "service": "ingest",
+        "seed": 1696558728,
+        "healthy": false,
+        "params": {
+          "symptom": "The nightly scan crashed again on one corrupted log, so the report for every other file was lost too. The worker that runs it also starts failing with 'Too many open files' after a few nights. logs/worker-2.log is one of the files from last night.",
+          "module": "ingest.scan"
+        }
+      },
+      {
+        "family": "case-insensitive-sync",
+        "service": "syncplan",
+        "seed": 612233427,
+        "healthy": true,
+        "params": {
+          "symptom": "Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+          "module": "syncplan.plan"
+        }
+      }
+    ]
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-service-outage-s1658vfa",
+  "steps": 12,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 24,
+  "total": 24
+}

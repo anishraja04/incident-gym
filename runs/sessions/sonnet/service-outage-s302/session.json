@@ -1,0 +1,62 @@
+{
+  "task": "service-outage",
+  "seed": 302,
+  "params": {
+    "symptom": "Handover from the overnight on-call. The release went out yesterday and support collected these reports. Some may be wrong. Please sort it out before the morning sync.\n\n1. When an import fails we end up with a partial batch in the database, which is worse than nothing. Suppliers also complain they fix one row, resend, and get told about the next bad row, one at a time.\n2. Big customers say their synced contact list has the first few dozen contacts twice and is missing people further down. Small accounts look fine.\n3. The nightly scan crashed again on one corrupted log, so the report for every other file was lost too. The worker that runs it also starts failing with 'Too many open files' after a few nights. logs/worker-2.log is one of the files from last night.\n\nReported once, nobody else has seen it: The pricing service's memory grows all day until it is restarted, and the pricing backend team says we call them for every single request even though most requests are for the same few products. There is supposed to be a cache.",
+    "module": "services.warehouse.warehouse.loader",
+    "parts": [
+      {
+        "family": "partial-batch-commit",
+        "service": "warehouse",
+        "seed": 2124422021,
+        "healthy": false,
+        "params": {
+          "symptom": "When an import fails we end up with a partial batch in the database, which is worse than nothing. Suppliers also complain they fix one row, resend, and get told about the next bad row, one at a time.",
+          "module": "warehouse.loader",
+          "allowed": [
+            "BLR-1",
+            "HYD-3",
+            "MAA-1"
+          ]
+        }
+      },
+      {
+        "family": "pagination-boundary",
+        "service": "contacts",
+        "seed": 1528344391,
+        "healthy": false,
+        "params": {
+          "symptom": "Big customers say their synced contact list has the first few dozen contacts twice and is missing people further down. Small accounts look fine.",
+          "module": "contacts.client"
+        }
+      },
+      {
+        "family": "leaked-file-handles",
+        "service": "logscan",
+        "seed": 1907826350,
+        "healthy": false,
+        "params": {
+          "symptom": "The nightly scan crashed again on one corrupted log, so the report for every other file was lost too. The worker that runs it also starts failing with 'Too many open files' after a few nights. logs/worker-2.log is one of the files from last night.",
+          "module": "logscan.scan"
+        }
+      },
+      {
+        "family": "cache-never-hits",
+        "service": "pricing",
+        "seed": 2036922420,
+        "healthy": true,
+        "params": {
+          "symptom": "The pricing service's memory grows all day until it is restarted, and the pricing backend team says we call them for every single request even though most requests are for the same few products. There is supposed to be a cache.",
+          "module": "pricing.quotes"
+        }
+      }
+    ]
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-service-outage-3xiovs_a",
+  "steps": 10,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 25,
+  "total": 25
+}

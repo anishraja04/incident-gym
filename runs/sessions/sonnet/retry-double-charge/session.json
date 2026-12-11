@@ -1,0 +1,17 @@
+{
+  "task": "retry-double-charge",
+  "seed": 202,
+  "params": {
+    "symptom": "Duplicate charges again. Every case lines up with gateway timeouts in our logs. We cannot just stop retrying: most timeouts are blips and the retry is what saves the sale.",
+    "module": "billingclient.client",
+    "errors": "billingclient.errors",
+    "attempts": 3
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-retry-double-charge-6kfqmikc",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

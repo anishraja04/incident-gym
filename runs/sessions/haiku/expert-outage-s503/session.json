@@ -1,0 +1,73 @@
+{
+  "task": "expert-outage",
+  "seed": 503,
+  "params": {
+    "symptom": "Morning. Several tickets came in after yesterday's deploy. I did not get to the bottom of any of them. Not every report is necessarily a real bug.\n\n1. Support has a handful of customers charged twice for one order, all on days when the payment gateway was slow. The gateway's dashboard shows two separate successful charges with the same order reference.\n2. Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.\n3. We are losing money on small orders: the checkout gives free shipping and the bulk discount to nearly everyone. Marketing confirms the promotion settings are right.\n\nOne more, possibly a user mistake: Finance flagged invoices where our total is one minor unit different from the accounting system. Not every invoice, maybe one in five. One of them, with the accounting system's figure, is in data/flagged_invoice.json.",
+    "module": "services.billingclient.billingclient.client",
+    "parts": [
+      {
+        "family": "retry-double-charge",
+        "service": "billingclient",
+        "seed": 460778943,
+        "healthy": false,
+        "params": {
+          "symptom": "Support has a handful of customers charged twice for one order, all on days when the payment gateway was slow. The gateway's dashboard shows two separate successful charges with the same order reference.",
+          "module": "billingclient.client",
+          "errors": "billingclient.errors",
+          "attempts": 3
+        }
+      },
+      {
+        "family": "case-insensitive-sync",
+        "service": "uploader",
+        "seed": 1233438077,
+        "healthy": false,
+        "params": {
+          "symptom": "Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+          "module": "uploader.plan"
+        }
+      },
+      {
+        "family": "cents-vs-units",
+        "service": "storefront",
+        "seed": 1837495684,
+        "healthy": false,
+        "params": {
+          "symptom": "We are losing money on small orders: the checkout gives free shipping and the bulk discount to nearly everyone. Marketing confirms the promotion settings are right.",
+          "module": "storefront.checkout",
+          "prices": {
+            "TEA-250": 42699,
+            "MUG-01": 124250,
+            "KETTLE": 118000,
+            "FILTER-3": 18500,
+            "BEANS-1K": 34000,
+            "SPOON": 86099,
+            "TRAY": 84299,
+            "CADDY": 10950
+          },
+          "free_ship": 499,
+          "bulk_over": 2500,
+          "pct": 12,
+          "fee": 59
+        }
+      },
+      {
+        "family": "invoice-rounding",
+        "service": "invoicing",
+        "seed": 550159295,
+        "healthy": true,
+        "params": {
+          "symptom": "Finance flagged invoices where our total is one minor unit different from the accounting system. Not every invoice, maybe one in five. One of them, with the accounting system's figure, is in data/flagged_invoice.json.",
+          "module": "invoicing.totals"
+        }
+      }
+    ]
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-expert-outage-klga01xh",
+  "steps": 10,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 32,
+  "total": 32
+}

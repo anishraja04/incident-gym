@@ -1,0 +1,79 @@
+{
+  "task": "expert-outage",
+  "seed": 501,
+  "params": {
+    "symptom": "Handover from the overnight on-call. The release went out yesterday and support collected these reports. Some may be wrong. Please sort it out before the morning sync.\n\n1. We are losing money on small orders: the checkout gives free shipping and the bulk discount to nearly everyone. Marketing confirms the promotion settings are right.\n2. The pricing service's memory grows all day until it is restarted, and the pricing backend team says we call them for every single request even though most requests are for the same few products. There is supposed to be a cache.\n3. Contact counts after the nightly sync do not match the CRM for larger accounts. Some contacts show up twice and some never arrive at all.\n\nUnconfirmed, could not reproduce: Production came up on the default port and with the default database after a deploy. The config file was there. Ops later found a typo in one key. Nothing in the logs said the config had a problem.",
+    "module": "services.storefront.storefront.checkout",
+    "parts": [
+      {
+        "family": "cents-vs-units",
+        "service": "storefront",
+        "seed": 1473901588,
+        "healthy": false,
+        "params": {
+          "symptom": "We are losing money on small orders: the checkout gives free shipping and the bulk discount to nearly everyone. Marketing confirms the promotion settings are right.",
+          "module": "storefront.checkout",
+          "prices": {
+            "TEA-250": 4799,
+            "MUG-01": 119600,
+            "KETTLE": 7350,
+            "FILTER-3": 110700,
+            "BEANS-1K": 95650,
+            "SPOON": 26799,
+            "TRAY": 124450,
+            "CADDY": 167750
+          },
+          "free_ship": 499,
+          "bulk_over": 2500,
+          "pct": 12,
+          "fee": 59
+        }
+      },
+      {
+        "family": "pagination-boundary",
+        "service": "crmsync",
+        "seed": 1778648514,
+        "healthy": false,
+        "params": {
+          "symptom": "Contact counts after the nightly sync do not match the CRM for larger accounts. Some contacts show up twice and some never arrive at all.",
+          "module": "crmsync.client"
+        }
+      },
+      {
+        "family": "cache-never-hits",
+        "service": "rates",
+        "seed": 1544751317,
+        "healthy": false,
+        "params": {
+          "symptom": "The pricing service's memory grows all day until it is restarted, and the pricing backend team says we call them for every single request even though most requests are for the same few products. There is supposed to be a cache.",
+          "module": "rates.quotes"
+        }
+      },
+      {
+        "family": "config-silent-defaults",
+        "service": "settings",
+        "seed": 498743818,
+        "healthy": true,
+        "params": {
+          "symptom": "Production came up on the default port and with the default database after a deploy. The config file was there. Ops later found a typo in one key. Nothing in the logs said the config had a problem.",
+          "module": "settings.config",
+          "defaults": {
+            "cache": true,
+            "db_url": "sqlite:///local.db",
+            "log_level": "info",
+            "port": 8080,
+            "timeout_s": 30,
+            "workers": 4
+          }
+        }
+      }
+    ]
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-expert-outage-m9t2_iwm",
+  "steps": 11,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 32,
+  "total": 32
+}

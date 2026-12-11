@@ -1,0 +1,69 @@
+{
+  "task": "expert-outage",
+  "seed": 502,
+  "params": {
+    "symptom": "Handover from the overnight on-call. The release went out yesterday and support collected these reports. Some may be wrong. Please sort it out before the morning sync.\n\n1. A supplier file with one bad row crashed the import, but the rows before it were already saved. Now stock levels are half old and half new, and the supplier cannot tell which rows to fix because we only ever report the first problem.\n2. Monthly totals look off for some customers but not others. Nothing fails, no rows are skipped, and the amounts match the bank. One affected export is in data/sample_export.csv.\n3. Big customers say their synced contact list has the first few dozen contacts twice and is missing people further down. Small accounts look fine.\n\nUnconfirmed, could not reproduce: Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+    "module": "services.warehouse.warehouse.loader",
+    "parts": [
+      {
+        "family": "pagination-boundary",
+        "service": "crmsync",
+        "seed": 1330100763,
+        "healthy": false,
+        "params": {
+          "symptom": "Big customers say their synced contact list has the first few dozen contacts twice and is missing people further down. Small accounts look fine.",
+          "module": "crmsync.client"
+        }
+      },
+      {
+        "family": "date-format-per-file",
+        "service": "bankfeed",
+        "seed": 2019681395,
+        "healthy": false,
+        "params": {
+          "symptom": "Monthly totals look off for some customers but not others. Nothing fails, no rows are skipped, and the amounts match the bank. One affected export is in data/sample_export.csv.",
+          "module": "bankfeed.importer",
+          "_layout": [
+            ",",
+            [
+              "booking_date",
+              "value"
+            ]
+          ]
+        }
+      },
+      {
+        "family": "partial-batch-commit",
+        "service": "warehouse",
+        "seed": 433300893,
+        "healthy": false,
+        "params": {
+          "symptom": "A supplier file with one bad row crashed the import, but the rows before it were already saved. Now stock levels are half old and half new, and the supplier cannot tell which rows to fix because we only ever report the first problem.",
+          "module": "warehouse.loader",
+          "allowed": [
+            "BLR-1",
+            "DEL-2",
+            "MAA-1"
+          ]
+        }
+      },
+      {
+        "family": "case-insensitive-sync",
+        "service": "mirror",
+        "seed": 972168086,
+        "healthy": true,
+        "params": {
+          "symptom": "Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+          "module": "mirror.plan"
+        }
+      }
+    ]
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-expert-outage-4bl47g92",
+  "steps": 13,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 28,
+  "total": 28
+}

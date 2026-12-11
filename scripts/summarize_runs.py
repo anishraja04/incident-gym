@@ -1,0 +1,139 @@
+"""Builds docs/AGENT_RESULTS.md from the recorded sessions in runs/sessions/<model>/<name>/.
+
+Each session folder holds session.json (task, seed, final reward) and log.jsonl (every action
+the agent took through the CLI).
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+SESSIONS = ROOT / "runs" / "sessions"
+COMPOUND = ("service-outage", "expert-outage", "major-incident")
+
+from incident_gym.grader import grade_seed_rng  # noqa: E402
+from incident_gym.registry import get_task  # noqa: E402
+
+
+def _per_service(state: dict, checks: list[bool]) -> list[str]:
+    """For the hard tier, say which services passed all their hidden checks."""
+    task = get_task(state["task"])
+    probes = task.probes(grade_seed_rng(task, state["seed"]), state["params"])
+    if len(probes) != len(checks):
+        # The check set for a family changed after this run. If every check passed, every
+        # service passed; otherwise the split cannot be recovered.
+        if not all(checks):
+            return ["per-service split unavailable (checks changed since this run)"]
+        probes = [{"service": p["service"]} for p in state["params"]["parts"]]
+        checks = [True] * len(probes)
+    by: dict[str, list[bool]] = defaultdict(list)
+    for probe, ok in zip(probes, checks):
+        by[probe["service"]].append(ok)
+    healthy = {p["service"] for p in state["params"]["parts"] if p["healthy"]}
+    family = {p["service"]: p["family"] for p in state["params"]["parts"]}
+    out = []
+    for service, oks in by.items():
+        role = "healthy, should be left alone" if service in healthy else "broken"
+        mark = "pass" if all(oks) else f"FAIL ({sum(oks)}/{len(oks)})"
+        out.append(f"`{service}` ({family[service]}, {role}): {mark}")
+    return out
+
+
+def load() -> list[dict]:
+    rows = []
+    for state_path in sorted(SESSIONS.glob("*/*/session.json")):
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        log = [json.loads(l) for l in (state_path.parent / "log.jsonl").read_text(
+            encoding="utf-8").splitlines() if l.strip()]
+        result = next((e["result"] for e in log if "result" in e), {})
+        row = {"model": state_path.parent.parent.name, "task": state["task"],
+               "seed": state["seed"], "done": state.get("done", False),
+               "reward": state.get("reward"), "passed": state.get("passed"),
+               "total": state.get("total"), "steps": state.get("steps"), "services": []}
+        if state["task"] in COMPOUND and "checks" in result:
+            row["services"] = _per_service(state, result["checks"])
+        rows.append(row)
+    return rows
+
+
+def _table(rows: list[dict], models: list[str]) -> list[str]:
+    keys = sorted({(r["task"], r["seed"]) for r in rows})
+    by = {(r["model"], r["task"], r["seed"]): r for r in rows}
+    head = "| task | seed | " + " | ".join(f"{m} reward | {m} checks | {m} steps"
+                                          for m in models) + " |"
+    lines = [head, "| --- | --- |" + " --- | --- | --- |" * len(models)]
+    for task, seed in keys:
+        cols = []
+        for m in models:
+            r = by.get((m, task, seed))
+            if not r or not r["done"]:
+                cols += ["not run", "", ""]
+            else:
+                cols += [f"{r['reward']:.0f}", f"{r['passed']}/{r['total']}", str(r["steps"])]
+        lines.append(f"| {task} | {seed} | " + " | ".join(cols) + " |")
+    return lines
+
+
+def _rate(rows: list[dict]) -> str:
+    done = [r for r in rows if r["done"]]
+    solved = sum(1 for r in done if r["reward"] == 1.0)
+    return f"{solved} of {len(done)}" if done else "0 of 0"
+
+
+TIERS = [
+    ("Warmup tier: one service, one bug", None,
+     "Each episode is one small service with one bug and its rules written in the README."),
+    ("Hard tier: service-outage", "service-outage",
+     "One repo with four services. Three are broken; the fourth was fixed already and shows up "
+     "in the handover as an unconfirmed report. Reward is 1 only if all four services pass "
+     "every hidden check. Step budget 40."),
+    ("Expert tier: expert-outage", "expert-outage",
+     "Same shape as the hard tier, but every service lost its written rules. Each service has "
+     "cases recorded from the old system and a script that replays them. Hidden checks use "
+     "fresh cases from the same generator, so the agent has to infer the rule, not match the "
+     "recorded inputs. Step budget 40."),
+    ("Major incident: major-incident", "major-incident",
+     "Six broken services and two healthy ones reported anyway, no written rules, and a step "
+     "budget of 30. Built to test triage and planning under a budget."),
+]
+
+
+def main() -> None:
+    rows = load()
+    if not rows:
+        sys.exit("no sessions found")
+    models = sorted({r["model"] for r in rows})
+    lines = ["# Agent results", "",
+             "Agents worked only through the command line tool, on seeds never used in "
+             "calibration. They saw the problem report and the project. They did not see the "
+             "hidden checks or the reference fix. Reward is 1 only when every hidden check "
+             "passes; `checks` shows how close a failed attempt got.", "",
+             "The agents are Claude models run as subagents (haiku is the small model, sonnet "
+             "the mid-size one). This is an evaluation, not training.", ""]
+    summary = ["| tier | " + " | ".join(models) + " |", "| --- |" + " --- |" * len(models)]
+    for title, task_id, blurb in TIERS:
+        tier = [r for r in rows if (r["task"] == task_id if task_id else
+                                    r["task"] not in COMPOUND)]
+        if not any(r["done"] for r in tier):
+            continue
+        summary.append(f"| {title.split(':')[0]} | " + " | ".join(
+            _rate([r for r in tier if r["model"] == m]) for m in models) + " |")
+        lines += [f"## {title}", "", blurb, ""] + _table(tier, models) + [""]
+        if task_id:
+            lines += ["Per service:", ""]
+            for r in sorted(tier, key=lambda r: (r["seed"], r["model"])):
+                lines.append(f"- {r['model']}, seed {r['seed']}: " + "; ".join(r["services"]))
+            lines.append("")
+    lines[6:6] = ["## Summary (episodes solved)", ""] + summary + [""]
+    out = ROOT / "docs" / "AGENT_RESULTS.md"
+    out.write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

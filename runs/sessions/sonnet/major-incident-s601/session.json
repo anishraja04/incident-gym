@@ -1,0 +1,116 @@
+{
+  "task": "major-incident",
+  "seed": 601,
+  "params": {
+    "symptom": "On-call notes, unresolved. Support forwarded the reports below. Check each one before changing anything; customers are not always right about the cause.\n\n1. We are losing money on small orders: the checkout gives free shipping and the bulk discount to nearly everyone. Marketing confirms the promotion settings are right.\n2. The pricing service's memory grows all day until it is restarted, and the pricing backend team says we call them for every single request even though most requests are for the same few products. There is supposed to be a cache.\n3. A supplier file with one bad row crashed the import, but the rows before it were already saved. Now stock levels are half old and half new, and the supplier cannot tell which rows to fix because we only ever report the first problem.\n4. Big customers say their synced contact list has the first few dozen contacts twice and is missing people further down. Small accounts look fine.\n5. Two problems with the log scan, maybe related: one bad line in one file kills the whole night's report, and the worker process slowly runs out of file handles. Sample logs are in logs/.\n6. Since we raised the worker count from 1 to 4, customers see results attached to the wrong records. Some batches also fail completely when a single item is bad, which never used to lose the whole batch.\n\nReported once, nobody else has seen it: Finance flagged invoices where our total is one minor unit different from the accounting system. Not every invoice, maybe one in five. One of them, with the accounting system's figure, is in data/flagged_invoice.json.\n\nOne more, possibly a user mistake: Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+    "module": "services.storefront.storefront.checkout",
+    "parts": [
+      {
+        "family": "cents-vs-units",
+        "service": "storefront",
+        "seed": 53601920,
+        "healthy": false,
+        "params": {
+          "symptom": "We are losing money on small orders: the checkout gives free shipping and the bulk discount to nearly everyone. Marketing confirms the promotion settings are right.",
+          "module": "storefront.checkout",
+          "prices": {
+            "TEA-250": 5000,
+            "MUG-01": 64450,
+            "KETTLE": 79200,
+            "FILTER-3": 118899,
+            "BEANS-1K": 101700,
+            "SPOON": 48950,
+            "TRAY": 77199,
+            "CADDY": 151350
+          },
+          "free_ship": 599,
+          "bulk_over": 2000,
+          "pct": 10,
+          "fee": 59
+        }
+      },
+      {
+        "family": "partial-batch-commit",
+        "service": "warehouse",
+        "seed": 1339772756,
+        "healthy": false,
+        "params": {
+          "symptom": "A supplier file with one bad row crashed the import, but the rows before it were already saved. Now stock levels are half old and half new, and the supplier cannot tell which rows to fix because we only ever report the first problem.",
+          "module": "warehouse.loader",
+          "allowed": [
+            "DEL-2",
+            "HYD-3",
+            "MAA-1"
+          ]
+        }
+      },
+      {
+        "family": "pagination-boundary",
+        "service": "contacts",
+        "seed": 438870875,
+        "healthy": false,
+        "params": {
+          "symptom": "Big customers say their synced contact list has the first few dozen contacts twice and is missing people further down. Small accounts look fine.",
+          "module": "contacts.client"
+        }
+      },
+      {
+        "family": "leaked-file-handles",
+        "service": "logscan",
+        "seed": 784266637,
+        "healthy": false,
+        "params": {
+          "symptom": "Two problems with the log scan, maybe related: one bad line in one file kills the whole night's report, and the worker process slowly runs out of file handles. Sample logs are in logs/.",
+          "module": "logscan.scan"
+        }
+      },
+      {
+        "family": "parallel-results-order",
+        "service": "scoring",
+        "seed": 2052851658,
+        "healthy": false,
+        "params": {
+          "symptom": "Since we raised the worker count from 1 to 4, customers see results attached to the wrong records. Some batches also fail completely when a single item is bad, which never used to lose the whole batch.",
+          "module": "scoring.batch"
+        }
+      },
+      {
+        "family": "cache-never-hits",
+        "service": "pricing",
+        "seed": 1550539771,
+        "healthy": false,
+        "params": {
+          "symptom": "The pricing service's memory grows all day until it is restarted, and the pricing backend team says we call them for every single request even though most requests are for the same few products. There is supposed to be a cache.",
+          "module": "pricing.quotes"
+        }
+      },
+      {
+        "family": "invoice-rounding",
+        "service": "billing",
+        "seed": 773226445,
+        "healthy": true,
+        "params": {
+          "symptom": "Finance flagged invoices where our total is one minor unit different from the accounting system. Not every invoice, maybe one in five. One of them, with the accounting system's figure, is in data/flagged_invoice.json.",
+          "module": "billing.totals"
+        }
+      },
+      {
+        "family": "case-insensitive-sync",
+        "service": "uploader",
+        "seed": 1373860937,
+        "healthy": true,
+        "params": {
+          "symptom": "Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+          "module": "uploader.plan"
+        }
+      }
+    ]
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-major-incident-t5ujv1qf",
+  "steps": 13,
+  "max_steps": 30,
+  "done": true,
+  "reward": 1.0,
+  "passed": 58,
+  "total": 58
+}

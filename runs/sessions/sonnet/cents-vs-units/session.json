@@ -1,0 +1,29 @@
+{
+  "task": "cents-vs-units",
+  "seed": 202,
+  "params": {
+    "symptom": "Finance says almost every order since the promotions launch got free shipping and the 12% bulk discount, including small orders that should not qualify. A single mug order got both.",
+    "module": "cart.checkout",
+    "prices": {
+      "TEA-250": 69250,
+      "MUG-01": 155100,
+      "KETTLE": 113900,
+      "FILTER-3": 82450,
+      "BEANS-1K": 157499,
+      "SPOON": 121000,
+      "TRAY": 85350,
+      "CADDY": 24200
+    },
+    "free_ship": 499,
+    "bulk_over": 2500,
+    "pct": 12,
+    "fee": 49
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-cents-vs-units-2oxuinmh",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 10,
+  "total": 10
+}
