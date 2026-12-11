@@ -1,0 +1,15 @@
+{
+  "task": "leaked-file-handles",
+  "seed": 101,
+  "params": {
+    "symptom": "Two problems with the log scan, maybe related: one bad line in one file kills the whole night's report, and the worker process slowly runs out of file handles. Sample logs are in logs/.",
+    "module": "ingest.scan"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-leaked-file-handles-y5m6gbko",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 5,
+  "total": 5
+}

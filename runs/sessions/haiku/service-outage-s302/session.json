@@ -52,11 +52,11 @@
       }
     ]
   },
-  "workspace": "<home>/AppData\\Local\\Temp\\igym-service-outage-s59qywyk",
-  "steps": 9,
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-service-outage-sq5rwli7",
+  "steps": 13,
   "max_steps": 40,
   "done": true,
   "reward": 1.0,
-  "passed": 25,
-  "total": 25
+  "passed": 27,
+  "total": 27
 }

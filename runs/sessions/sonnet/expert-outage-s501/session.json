@@ -69,11 +69,11 @@
       }
     ]
   },
-  "workspace": "<home>/AppData\\Local\\Temp\\igym-expert-outage-24zuizlz",
-  "steps": 11,
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-expert-outage-47dbpdwi",
+  "steps": 10,
   "max_steps": 40,
   "done": true,
-  "reward": 1.0,
-  "passed": 32,
-  "total": 32
+  "reward": 0.0,
+  "passed": 28,
+  "total": 34
 }

@@ -1,0 +1,15 @@
+{
+  "task": "case-insensitive-sync",
+  "seed": 202,
+  "params": {
+    "symptom": "Users on Mac and Windows syncing the same folder end up with files overwriting each other on the storage side. Our planner reported zero conflicts for that sync.",
+    "module": "syncplan.plan"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-case-insensitive-sync-wdqvko7s",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}

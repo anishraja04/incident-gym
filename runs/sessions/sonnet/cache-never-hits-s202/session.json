@@ -1,0 +1,15 @@
+{
+  "task": "cache-never-hits",
+  "seed": 202,
+  "params": {
+    "symptom": "The pricing service's memory grows all day until it is restarted, and the pricing backend team says we call them for every single request even though most requests are for the same few products. There is supposed to be a cache.",
+    "module": "pricing.quotes"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-cache-never-hits-b9m8s9ls",
+  "steps": 5,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}

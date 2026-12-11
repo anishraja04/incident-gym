@@ -106,11 +106,11 @@
       }
     ]
   },
-  "workspace": "<home>/AppData\\Local\\Temp\\igym-major-incident-yzp5w7m_",
-  "steps": 23,
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-major-incident-kaa150s1",
+  "steps": 21,
   "max_steps": 30,
   "done": true,
   "reward": 1.0,
-  "passed": 58,
-  "total": 58
+  "passed": 59,
+  "total": 59
 }

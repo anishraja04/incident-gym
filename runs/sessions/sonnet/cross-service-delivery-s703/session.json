@@ -1,0 +1,18 @@
+{
+  "task": "cross-service-delivery",
+  "seed": 703,
+  "params": {
+    "symptom": "Finance says the accounting totals do not match shop. Some orders are booked twice in accounting, and a few confirmed orders never show up at all. It started when we moved accounting to the other region and the network between them got worse.",
+    "module": "shop.publisher",
+    "handler": "accounting.handler",
+    "transport": "shop.transport",
+    "attempts": 4
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-cross-service-delivery-kuvuc5ez",
+  "steps": 5,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

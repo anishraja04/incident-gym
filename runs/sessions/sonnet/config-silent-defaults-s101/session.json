@@ -1,0 +1,23 @@
+{
+  "task": "config-silent-defaults",
+  "seed": 101,
+  "params": {
+    "symptom": "Production came up on the default port and with the default database after a deploy. The config file was there. Ops later found a typo in one key. Nothing in the logs said the config had a problem.",
+    "module": "settings.config",
+    "defaults": {
+      "cache": true,
+      "db_url": "sqlite:///local.db",
+      "debug": false,
+      "log_level": "info",
+      "region": "ap-south-1",
+      "workers": 4
+    }
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-config-silent-defaults-38vexaa4",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 9,
+  "total": 9
+}

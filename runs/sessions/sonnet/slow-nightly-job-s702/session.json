@@ -1,0 +1,16 @@
+{
+  "task": "slow-nightly-job",
+  "seed": 702,
+  "params": {
+    "symptom": "The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.",
+    "module": "visits.sessions",
+    "gap": 900
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-slow-nightly-job-l5a6wbef",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

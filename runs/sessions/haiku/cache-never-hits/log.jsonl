@@ -1,6 +1,0 @@
-{"step": 0, "event": "start", "task": "cache-never-hits", "seed": 101, "time": 1796970473.422}
-{"step": 1, "action": {"tool": "run", "cmd": "cat README.md rates/quotes.py CHANGELOG.md tests/test_quotes.py rates/__init__.py"}, "time": 1796970476.936}
-{"step": 2, "action": {"tool": "write", "path": "rates/quotes.py", "chars": 1494}, "time": 1796970482.441}
-{"step": 3, "action": {"tool": "run", "cmd": "python -m unittest discover -s tests 2>&1; python -c \"\nfrom rates.quotes import QuoteService\nclass B:\n    n=0\n    def fetch(self,s,r,c):\n        B.n+=1; return {'p':B.n}\nt=[0.0]\nb=B(); q=QuoteService(b, clock=lambda:t[0], ttl=10, max_entries=2)\nr=lambda s,reg,c,rid: {'sku':s,'region':reg,'currency':c,'request_id':rid,'sent_at':t[0]}\nq.get_quote(r('ab-100','in','inr','1')); q.get_quote(r('AB-100 ','IN','INR','2')); print('calls after dup', B.n)\nq.get_quote(r('x','in','inr','3')); q.get_quote(r('ab-100','in','inr','4')); print('calls', B.n)\nq.get_quote(r('y','in','inr','5')); print('ab evicted? calls', B.n)\nt[0]=20; q.get_quote(r('y','in','inr','6')); print('ttl calls', B.n)\n\""}, "time": 1796970487.164}
-{"step": 4, "action": {"tool": "submit"}, "time": 1796970492.834}
-{"step": 4, "result": {"reward": 1.0, "passed": 6, "total": 6}, "time": 1796970494.269}

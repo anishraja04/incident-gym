@@ -1,0 +1,22 @@
+{
+  "task": "date-format-per-file",
+  "seed": 202,
+  "params": {
+    "symptom": "A customer says our May figures are wrong. Every row imports without an error and the amounts themselves are right, but the monthly totals do not match their own records. Their export is in data/sample_export.csv.",
+    "module": "recon.importer",
+    "_layout": [
+      ";",
+      [
+        "posted",
+        "amount_inr"
+      ]
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-date-format-per-file-lbukhjgq",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

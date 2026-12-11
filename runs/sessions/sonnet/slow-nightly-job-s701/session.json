@@ -1,0 +1,16 @@
+{
+  "task": "slow-nightly-job",
+  "seed": 701,
+  "params": {
+    "symptom": "Sessions job is blocking the morning pipeline again: it has been running for 6 hours. Small test runs are instant. We need it back inside its budget without changing the numbers on the dashboards.",
+    "module": "visits.sessions",
+    "gap": 900
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-slow-nightly-job-85n8stcx",
+  "steps": 5,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 6,
+  "total": 6
+}

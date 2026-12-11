@@ -157,8 +157,9 @@ in Prime Intellect's `verifiers` (Harbor taskset), and in Harbor and Terminal-Be
 
 Agent runs showed current models solve the first 12 families and all compound tiers. Four
 deep families were added where the obvious fix fails: `lost-update-race`,
-`cross-service-delivery`, `slow-nightly-job` and `wrong-service-blamed`. The small model
-failed one of them. See AGENT_RESULTS.md.
+`cross-service-delivery`, `slow-nightly-job` and `wrong-service-blamed`. In the first runs the
+small model failed one of them. After the review fixes both models solved all 12 deep episodes
+(3 seeds each), so these families do not separate the models yet. See AGENT_RESULTS.md.
 
 ## Review fixes (done)
 
@@ -188,3 +189,5 @@ An independent review of the repo found these, all fixed:
 - Bury deep bugs in larger generated codebases, so locating the cause takes real search.
 - Link to incident-bench for hard evaluation on real repositories.
 - Run more seeds per family to get pass rates with error bars rather than single episodes.
+- Deep families that separate the models: larger repos, misleading logs, bugs that need a
+  measurement before the cause is visible.

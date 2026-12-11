@@ -1,0 +1,20 @@
+{
+  "task": "partial-batch-commit",
+  "seed": 202,
+  "params": {
+    "symptom": "When an import fails we end up with a partial batch in the database, which is worse than nothing. Suppliers also complain they fix one row, resend, and get told about the next bad row, one at a time.",
+    "module": "inventory.loader",
+    "allowed": [
+      "BLR-1",
+      "BOM-1",
+      "HYD-3"
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-partial-batch-commit-xuxry3z2",
+  "steps": 8,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 7,
+  "total": 7
+}

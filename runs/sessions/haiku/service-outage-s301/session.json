@@ -54,8 +54,8 @@
       }
     ]
   },
-  "workspace": "<home>/AppData\\Local\\Temp\\igym-service-outage-s1658vfa",
-  "steps": 12,
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-service-outage-9doy0biy",
+  "steps": 10,
   "max_steps": 40,
   "done": true,
   "reward": 1.0,

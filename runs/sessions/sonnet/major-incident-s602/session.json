@@ -123,8 +123,8 @@
       }
     ]
   },
-  "workspace": "<home>/AppData\\Local\\Temp\\igym-major-incident-sxrwiyvj",
-  "steps": 11,
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-major-incident-qqg8un_s",
+  "steps": 20,
   "max_steps": 30,
   "done": true,
   "reward": 1.0,

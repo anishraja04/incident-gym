@@ -1,0 +1,15 @@
+{
+  "task": "parallel-results-order",
+  "seed": 101,
+  "params": {
+    "symptom": "Batch results get mixed up between items when the batch runs in parallel. Also, one bad item makes the whole batch fail. Both started after we switched to the thread pool.",
+    "module": "thumbs.batch"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-parallel-results-order-tljbc_lg",
+  "steps": 5,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 5,
+  "total": 5
+}

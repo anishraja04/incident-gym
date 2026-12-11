@@ -1,9 +1,0 @@
-{"step": 0, "event": "start", "task": "case-insensitive-sync", "seed": 101, "time": 1796970532.786}
-{"step": 1, "action": {"tool": "run", "cmd": "cat README.md mirror/plan.py mirror/__init__.py data/last_selection.txt tests/test_plan.py CHANGELOG.md"}, "time": 1796970537.248}
-{"step": 2, "action": {"tool": "run", "cmd": "cat README.md mirror/plan.py mirror/__init__.py data/last_selection.txt tests/test_plan.py CHANGELOG.md"}, "time": 1796970542.84}
-{"step": 3, "action": {"tool": "write", "path": "mirror/plan.py", "chars": 1227}, "time": 1796970551.244}
-{"step": 4, "action": {"tool": "run", "cmd": "python -m unittest discover -s tests 2>&1; python -c \"from mirror.plan import plan_uploads as p; import json; sel=open('data/last_selection.txt',encoding='utf-8').read().splitlines(); print(p(sel, {'case_sensitive': False})); print(p(['Stra\u00dfe.txt','STRASSE.txt','shared\\x.txt','shared/x.txt','cafe\\u0301.txt','caf\u00e9.txt'], {'case_sensitive': False})); print(p(['A.txt','a.txt'], {'case_sensitive': True}))\""}, "time": 1796970556.143}
-{"step": 5, "action": {"tool": "run", "cmd": "python -c \"from mirror.plan import plan_uploads as p; sel=open('data/last_selection.txt',encoding='utf-8').read().splitlines(); print(sel); print(p(sel, {'case_sensitive': False})); print(p(sel, {'case_sensitive': True})); print(p(['Stra\\u00dfe.txt','STRASSE.txt','cafe\\u0301.txt','caf\\u00e9.txt'], {'case_sensitive': False}))\""}, "time": 1796970562.333}
-{"step": 6, "action": {"tool": "run", "cmd": "python -c \"import unicodedata as u; from mirror.plan import target_name as t; sel=open('data/last_selection.txt',encoding='utf-8').read().splitlines(); [print(repr(s), [hex(ord(c)) for c in s if ord(c)>127], t(s,{'case_sensitive': False})) for s in sel]\""}, "time": 1796970568.855}
-{"step": 7, "action": {"tool": "submit"}, "time": 1796970574.006}
-{"step": 7, "result": {"reward": 1.0, "passed": 8, "total": 8}, "time": 1796970575.082}
