@@ -1,0 +1,80 @@
+{
+  "task": "deep-incident",
+  "seed": 906,
+  "params": {
+    "symptom": "On-call notes, unresolved. Support forwarded the reports below. Check each one before changing anything; customers are not always right about the cause.\n\n1. The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.\n2. After Blue Harbor's bulk import the export is short by most of the imported events. Nothing errors. We are also about to ship the new app version, which will keep using whatever cursor format the API returns.\n3. Rows from Caf\u00e9 Lumi\u00e8re come through broken: some names have replacement characters where accented letters should be, and some rows are split into two. It is different every run. Small test files import fine.\n4. During busy periods stock numbers drift: we oversell, and restocks that the warehouse confirmed do not fully show up. Quiet periods are fine. Someone suggested adding a lock.\n5. Once a customer uses FESTIVE15, every later quote from that worker gets the FESTIVE15 discount too, until the worker restarts. Please fix the promo code handling.\n\nOne more, possibly a user mistake: Nightly settlement hung again at about 40% and had to be killed. A thread dump showed two threads each waiting on an account lock. It does not happen every night.",
+    "module": "services.visits.visits.sessions",
+    "parts": [
+      {
+        "family": "lost-update-race",
+        "service": "quota",
+        "seed": 1319926964,
+        "healthy": false,
+        "params": {
+          "symptom": "During busy periods stock numbers drift: we oversell, and restocks that the warehouse confirmed do not fully show up. Quiet periods are fine. Someone suggested adding a lock.",
+          "module": "quota.reservations",
+          "workers": 4
+        }
+      },
+      {
+        "family": "slow-nightly-job",
+        "service": "visits",
+        "seed": 2035263522,
+        "healthy": false,
+        "params": {
+          "symptom": "The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.",
+          "module": "visits.sessions",
+          "gap": 1800
+        }
+      },
+      {
+        "family": "cursor-pagination-ties",
+        "service": "timeline",
+        "seed": 1804023287,
+        "healthy": false,
+        "params": {
+          "symptom": "After Blue Harbor's bulk import the export is short by most of the imported events. Nothing errors. We are also about to ship the new app version, which will keep using whatever cursor format the API returns.",
+          "module": "timeline.api"
+        }
+      },
+      {
+        "family": "chunked-utf8-stream",
+        "service": "ingest",
+        "seed": 38338742,
+        "healthy": false,
+        "params": {
+          "symptom": "Rows from Caf\u00e9 Lumi\u00e8re come through broken: some names have replacement characters where accented letters should be, and some rows are split into two. It is different every run. Small test files import fine.",
+          "module": "ingest.stream"
+        }
+      },
+      {
+        "family": "shared-settings-mutation",
+        "service": "pricing",
+        "seed": 1225195658,
+        "healthy": false,
+        "params": {
+          "symptom": "Once a customer uses FESTIVE15, every later quote from that worker gets the FESTIVE15 discount too, until the worker restarts. Please fix the promo code handling.",
+          "module": "pricing.quote",
+          "pkg": "pricing"
+        }
+      },
+      {
+        "family": "transfer-deadlock",
+        "service": "payouts",
+        "seed": 1683192754,
+        "healthy": true,
+        "params": {
+          "symptom": "Nightly settlement hung again at about 40% and had to be killed. A thread dump showed two threads each waiting on an account lock. It does not happen every night.",
+          "module": "payouts.bank"
+        }
+      }
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-deep-incident-kv5ig56c",
+  "steps": 12,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 44,
+  "total": 44
+}

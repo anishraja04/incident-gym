@@ -1,0 +1,15 @@
+{
+  "task": "transfer-deadlock",
+  "seed": 802,
+  "params": {
+    "symptom": "Nightly settlement hung again at about 40% and had to be killed. A thread dump showed two threads each waiting on an account lock. It does not happen every night.",
+    "module": "payouts.bank"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-transfer-deadlock-mskxnu_s",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}

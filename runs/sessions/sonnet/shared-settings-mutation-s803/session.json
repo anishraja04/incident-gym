@@ -1,0 +1,16 @@
+{
+  "task": "shared-settings-mutation",
+  "seed": 803,
+  "params": {
+    "symptom": "Support says quotes are sometimes cheaper than they should be. Every case they found came after someone used the promo code WELCOME10 on the same worker.",
+    "module": "quoting.quote",
+    "pkg": "quoting"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-shared-settings-mutation-8r09dhzw",
+  "steps": 6,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}

@@ -1,0 +1,15 @@
+{
+  "task": "cursor-pagination-ties",
+  "seed": 803,
+  "params": {
+    "symptom": "Kite Labs bulk-imported 180 events yesterday and the nightly export only has a handful of them. Older events from the same day are all there. The app's feed looks fine on the first screen.",
+    "module": "timeline.api"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-cursor-pagination-ties-99xxqymn",
+  "steps": 3,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}

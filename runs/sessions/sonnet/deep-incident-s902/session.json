@@ -1,0 +1,84 @@
+{
+  "task": "deep-incident",
+  "seed": 902,
+  "params": {
+    "symptom": "Morning. Several tickets came in after yesterday's deploy. I did not get to the bottom of any of them. Not every report is necessarily a real bug.\n\n1. Sessions job is blocking the morning pipeline again: it has been running for 6 hours. Small test runs are instant. We need it back inside its budget without changing the numbers on the dashboards.\n2. Once a customer uses WELCOME10, every later quote from that worker gets the WELCOME10 discount too, until the worker restarts. Please fix the promo code handling.\n3. Last night's flash sale sold more units of B7 than we had. Stock showed 0 afterwards, but the orders add up to more than the starting stock. A restock that went in during the sale also seems to have only partly arrived.\n4. The Caf\u00e9 Lumi\u00e8re import has garbled names and a few rows cut in half. Their older system also sends files with odd line endings. Re-running the import gives different broken rows each time.\n5. Reconciliation between bookings and billing fails every night. Some orders appear twice in billing, some are missing. Network graphs show timeouts and some retransmits between the two.\n\nOne more, possibly a user mistake: Partner in Chile says our daily order counts never match theirs. The totals over a month match, but individual days are off. Looks like a bug in the daily report.",
+    "module": "services.clickstream.clickstream.sessions",
+    "parts": [
+      {
+        "family": "shared-settings-mutation",
+        "service": "storefront_pricing",
+        "seed": 2022736132,
+        "healthy": false,
+        "params": {
+          "symptom": "Once a customer uses WELCOME10, every later quote from that worker gets the WELCOME10 discount too, until the worker restarts. Please fix the promo code handling.",
+          "module": "storefront_pricing.quote",
+          "pkg": "storefront_pricing"
+        }
+      },
+      {
+        "family": "chunked-utf8-stream",
+        "service": "feedsync",
+        "seed": 1787335616,
+        "healthy": false,
+        "params": {
+          "symptom": "The Caf\u00e9 Lumi\u00e8re import has garbled names and a few rows cut in half. Their older system also sends files with odd line endings. Re-running the import gives different broken rows each time.",
+          "module": "feedsync.stream"
+        }
+      },
+      {
+        "family": "lost-update-race",
+        "service": "quota",
+        "seed": 2132246722,
+        "healthy": false,
+        "params": {
+          "symptom": "Last night's flash sale sold more units of B7 than we had. Stock showed 0 afterwards, but the orders add up to more than the starting stock. A restock that went in during the sale also seems to have only partly arrived.",
+          "module": "quota.reservations",
+          "workers": 8
+        }
+      },
+      {
+        "family": "slow-nightly-job",
+        "service": "clickstream",
+        "seed": 1322741363,
+        "healthy": false,
+        "params": {
+          "symptom": "Sessions job is blocking the morning pipeline again: it has been running for 6 hours. Small test runs are instant. We need it back inside its budget without changing the numbers on the dashboards.",
+          "module": "clickstream.sessions",
+          "gap": 1800
+        }
+      },
+      {
+        "family": "cross-service-delivery",
+        "service": "bookings",
+        "seed": 436618924,
+        "healthy": false,
+        "params": {
+          "symptom": "Reconciliation between bookings and billing fails every night. Some orders appear twice in billing, some are missing. Network graphs show timeouts and some retransmits between the two.",
+          "module": "bookings.publisher",
+          "handler": "billing.handler",
+          "transport": "bookings.transport",
+          "attempts": 3
+        }
+      },
+      {
+        "family": "wrong-service-blamed",
+        "service": "reports",
+        "seed": 1581494613,
+        "healthy": true,
+        "params": {
+          "symptom": "Partner in Chile says our daily order counts never match theirs. The totals over a month match, but individual days are off. Looks like a bug in the daily report.",
+          "module": "reports.daily",
+          "region": "Chile"
+        }
+      }
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-deep-incident-soc8mz1j",
+  "steps": 12,
+  "max_steps": 40,
+  "done": true,
+  "reward": 0.0,
+  "passed": 32,
+  "total": 40
+}
