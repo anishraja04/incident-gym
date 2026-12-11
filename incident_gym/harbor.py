@@ -56,6 +56,10 @@ PYEOF
 TOML = """\
 schema_version = "1.4"
 
+# The verifier runs in a fresh container built from the same image. Only /app is carried
+# over from the agent's container, so nothing else the agent changed is present at grading.
+artifacts = ["/app"]
+
 [task]
 name = "incident-gym/{name}"
 description = "{title}"
@@ -70,6 +74,7 @@ generator = "incident-gym"
 
 [verifier]
 timeout_sec = 300.0
+environment_mode = "separate"
 
 [agent]
 timeout_sec = 1800.0

@@ -16,10 +16,14 @@ Each task is a small Python project with one real bug. The project's own tests p
 | `parallel-results-order` | concurrency | medium | Batch results are attached to the wrong items | Keep input order with pool.map, which still loses the whole batch on one failure. |
 | `partial-batch-commit` | error-handling | medium | Stock import leaves half a batch behind after an error | Skip bad rows and keep going. No crash, but the batch is no longer all or nothing. |
 | `retry-double-charge` | concurrency | medium | Customers are charged twice after a slow payment | Stop retrying. No more double charges, but every transient timeout now loses the sale. |
+| `lost-update-race` | concurrency | hard | Flash sale oversold and a restock went missing | Add a threading.Lock. Calls inside one process are safe; other worker processes still race. |
+| `cross-service-delivery` | distributed | hard | Orders missing from the ledger or booked twice | Keep one event id across retries but leave the consumer alone. Retransmits still book twice. |
+| `slow-nightly-job` | performance | hard | Nightly sessions job takes hours since traffic grew | Use a set in dedupe. That loop gets fast; the backward scan is still quadratic. |
+| `wrong-service-blamed` | distributed | hard | Daily report puts late orders on the wrong day | Parse timestamps correctly inside the report only. The SLA checker, on the shared parser, stays wrong. |
 
 ## Compound tiers
 
-These reuse the families above. Each seed picks a different set of services.
+These reuse the single-service families above. Each seed picks a different set of services.
 
 | id | services | rules given | step budget | what it adds |
 | --- | --- | --- | --- | --- |

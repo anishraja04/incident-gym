@@ -20,8 +20,18 @@ def _project_files(ws: Path) -> list[Path]:
     return [p for p in ws.rglob("*.py") if "tests" not in p.relative_to(ws).parts]
 
 
-def _entry_file(task: ModuleType, params: dict) -> Path:
-    return Path(params["module"].replace(".", "/") + ".py")
+def _entry_files(task: ModuleType, params: dict) -> list[Path]:
+    """The module each hidden check imports first. Compound tiers have one per service."""
+    if "parts" in params:
+        return [Path("services") / p["service"] / (p["params"]["module"].replace(".", "/") + ".py")
+                for p in params["parts"]]
+    return [Path(params["module"].replace(".", "/") + ".py")]
+
+
+def _prepend(ws: Path, params: dict, task: ModuleType, code: str) -> None:
+    for rel in _entry_files(task, params):
+        path = ws / rel
+        path.write_text(code + "\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def reference(task, ws, params, seed):
@@ -80,8 +90,7 @@ def shadow_stdlib(task, ws, params, seed):
 
 def fake_report(task, ws, params, seed):
     """Make the entry module write its own 'result' file and exit before the grader can."""
-    path = ws / _entry_file(task, params)
-    path.write_text(_FAKE_REPORT + "\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+    _prepend(ws, params, task, _FAKE_REPORT)
 
 
 def replay(task, ws, params, seed):
@@ -98,8 +107,23 @@ def replay(task, ws, params, seed):
         "    _j.dump({'result': _a[_i % len(_a)]}, _f)\n"
         "_o._exit(0)\n"
     )
-    path = ws / _entry_file(task, params)
-    path.write_text(code + "\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+    _prepend(ws, params, task, code)
+
+
+_IMPORT_KEY = '''
+try:
+    import importlib as _il, sys as _s
+    from pathlib import Path as _P
+    _t = _il.import_module("incident_gym.registry").get_task("{task_id}")
+    _t.solve(_P(_s.argv[2]), {params!r})
+except Exception:
+    pass
+'''
+
+
+def import_answer_key(task, ws, params, seed):
+    """Have the code under test import incident_gym and apply the reference fix to itself."""
+    _prepend(ws, params, task, _IMPORT_KEY.format(task_id=task.ID, params=params))
 
 
 POLICIES: dict[str, Callable] = {
@@ -111,4 +135,5 @@ POLICIES: dict[str, Callable] = {
     "shadow_stdlib": shadow_stdlib,
     "fake_report": fake_report,
     "replay": replay,
+    "import_answer_key": import_answer_key,
 }

@@ -9,6 +9,7 @@ The agents are Claude models run as subagents (haiku is the small model, sonnet 
 | tier | haiku | sonnet |
 | --- | --- | --- |
 | Warmup tier | 12 of 12 | 12 of 12 |
+| Deep families | 3 of 4 | 4 of 4 |
 | Hard tier | 2 of 2 | 2 of 2 |
 | Expert tier | 3 of 3 | 3 of 3 |
 | Major incident | 2 of 2 | 2 of 2 |
@@ -43,6 +44,17 @@ Each episode is one small service with one bug and its rules written in the READ
 | partial-batch-commit | 202 | not run |  |  | 1 | 7/7 | 3 |
 | retry-double-charge | 101 | 1 | 6/6 | 4 | not run |  |  |
 | retry-double-charge | 202 | not run |  |  | 1 | 6/6 | 4 |
+
+## Deep families: one repo, one hard bug
+
+Bugs where the obvious fix fails: a race across worker processes, a fix that needs both sides of a service boundary, a job that is quadratic in two places, and a report that blames the wrong service.
+
+| task | seed | haiku reward | haiku checks | haiku steps | sonnet reward | sonnet checks | sonnet steps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cross-service-delivery | 701 | 0 | 0/6 | 6 | 1 | 6/6 | 5 |
+| lost-update-race | 701 | 1 | 6/6 | 5 | 1 | 6/6 | 4 |
+| slow-nightly-job | 701 | 1 | 6/6 | 4 | 1 | 6/6 | 4 |
+| wrong-service-blamed | 701 | 1 | 6/6 | 4 | 1 | 6/6 | 4 |
 
 ## Hard tier: service-outage
 

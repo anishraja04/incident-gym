@@ -121,7 +121,13 @@ def build(rng: random.Random, ws: Path) -> dict:
 
 def probes(rng: random.Random, params: dict) -> list[dict]:
     currencies = ["INR", "INR", "USD", "EUR", "JPY", "KWD", "INR", "KWD"]
-    return [{"module": params["module"], "invoice": _invoice(rng, c)} for c in currencies]
+    cases = [{"module": params["module"], "invoice": _invoice(rng, c)} for c in currencies]
+    # Tax per line gives 0.03 here, tax on the summed net gives 0.02. This case tells the two
+    # rules apart on every seed, so the known cases always settle which one is meant.
+    split = {"currency": "INR", "lines": [{"qty": 1, "unit_price": "0.100", "tax_rate": "0.05"}
+                                          for _ in range(3)]}
+    cases.insert(rng.randrange(len(cases) + 1), {"module": params["module"], "invoice": split})
+    return cases
 
 
 CALL = '''

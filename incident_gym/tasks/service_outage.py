@@ -30,6 +30,15 @@ DIFFICULTY = "hard"
 ENTRY = ("", "")
 BROKEN = 3
 COMPOUND = {"service_outage", "expert_outage", "major_incident"}
+# The families a compound tier draws from. Pinned so a seed always builds the same repo, even
+# when new families are added; recorded agent runs stay reproducible. New families go into a
+# new tier rather than into this list.
+POOL = (
+    "bom-encoding-import", "cache-never-hits", "case-insensitive-sync", "cents-vs-units",
+    "config-silent-defaults", "date-format-per-file", "invoice-rounding", "leaked-file-handles",
+    "pagination-boundary", "parallel-results-order", "partial-batch-commit",
+    "retry-double-charge",
+)
 
 
 def _families():
@@ -40,7 +49,7 @@ def _families():
             continue
         mods.append(importlib.import_module(f"incident_gym.tasks.{info.name}"))
     mods.sort(key=lambda m: m.ID)
-    return {m.ID: m for m in mods}
+    return {m.ID: m for m in mods if m.ID in POOL}
 
 
 def _call_source() -> str:
@@ -93,7 +102,10 @@ def build_parts(rng: random.Random, ws: Path, evidence: bool, broken_count: int 
             healthy = index >= broken_count
             if healthy:
                 family.solve(tmp, params)
-            service = params["module"].split(".")[0]
+            service = base = params["module"].split(".")[0]
+            n = 2
+            while (ws / "services" / service).exists():
+                service, n = f"{base}-{n}", n + 1
             if evidence:
                 add_evidence(family, tmp, params, part_seed)
             shutil.copytree(tmp, ws / "services" / service,

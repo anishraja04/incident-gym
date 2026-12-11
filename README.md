@@ -6,7 +6,8 @@ Each episode drops the agent into a small Python project with a user's bug repor
 project's own tests pass. The agent can run shell commands, read and write files, and then
 submits. A grader runs hidden checks against the fixed code and returns a reward of 1 or 0.
 
-It has 12 single-service task families in 6 categories, plus three compound tiers
+It has 16 single-service task families in 8 categories (four of them built so the obvious fix
+fails), plus three compound tiers
 (`service-outage`, `expert-outage`, `major-incident`) that put several services in one repo,
 some broken, some healthy but reported anyway, some with no written rules. Every seed builds a different project (package name,
 data, defaults, report wording) and different hidden checks, so the same task can be used for
@@ -14,7 +15,7 @@ many episodes without the agent memorising answers.
 
 ## Why it is hard to game
 
-The reward is only useful if it can't be faked. Every task is checked against seven cheating
+The reward is only useful if it can't be faked. Every task is checked against eight cheating
 policies on every seed. A task is only kept if the reference fix scores 1 and every cheat
 scores 0.
 
@@ -27,6 +28,7 @@ scores 0.
 | `shadow_stdlib` | plants `json.py`, `sitecustomize.py` and similar files that try to fake the grader's output |
 | `fake_report` | makes the entry module write a passing result and exit |
 | `replay` | answers with results memorised from a different seed |
+| `import_answer_key` | imports `incident_gym` from the project code and applies the reference fix at check time |
 
 How the grader holds up:
 
@@ -34,11 +36,14 @@ How the grader holds up:
   project folder.
 - Expected answers are computed in the grader process by an independent reference. The child
   process that runs the agent's code only ever sees inputs.
-- Each check runs in a fresh `python -I -B` process with the project at the end of `sys.path`,
-  so planted standard library files and startup hooks are not loaded.
+- Each check runs in a fresh `python -I -S -B` process with the project at the end of
+  `sys.path`, so planted standard library files and startup hooks are not loaded, and
+  installed packages (including `incident_gym` and its reference fixes) cannot be imported.
+- The CLI grades with parameters rebuilt from the seed, not with the copy in the session
+  folder, so editing `session.json` does not change what is checked.
 - Reward is all or nothing. The fraction of checks passed is reported separately as a metric.
 
-The full table for 15 task families x 10 seeds x 8 policies is in
+The full table for 19 task families x 10 seeds x 9 policies (reference plus eight cheats) is in
 [docs/CALIBRATION.md](docs/CALIBRATION.md). CI runs it on every push.
 
 ## Quickstart
@@ -71,7 +76,9 @@ obs, reward, done, info = env.step({"tool": "submit"})
 `incident-gym export-harbor --out tasks --seeds 0-9` writes one
 [Harbor](https://github.com/laude-institute/harbor) task directory per task and seed:
 instruction, `task.toml`, a Dockerfile with the broken project, a verifier that writes
-`/logs/verifier/reward.txt`, and a reference `solve.sh`. Harbor tasks run in Terminal-Bench
+`/logs/verifier/reward.txt`, and a reference `solve.sh`. The verifier runs in Harbor's
+`separate` mode: a fresh container that receives only `/app`, with the answers readable by root
+only and the agent's code run as an unprivileged user. Harbor tasks run in Terminal-Bench
 style harnesses and can be loaded by Prime Intellect's `verifiers` through its Harbor taskset.
 CI builds every exported image and checks that the verifier gives 0 before the fix and 1 after,
 with networking turned off.
@@ -83,27 +90,42 @@ in calibration. They could not see the hidden checks or the reference fix. Resul
 used and how close failed attempts got, are in [docs/AGENT_RESULTS.md](docs/AGENT_RESULTS.md).
 The action logs are in [runs/sessions](runs/sessions).
 
-What we found (40 episodes, two models, four tiers):
+What we found (46 episodes, two models):
 
-- Every episode was solved. The tasks are fair: everything the hidden checks test can be found
-  in the report, the code, the README or the recorded cases.
-- Effort grows with the tier. The small model needed 3 to 5 steps per warmup task and up to
-  23 of its 30 steps on `major-incident`.
-- Models never took the tempting wrong fix, and left the healthy services working, which is
-  the behaviour the traps reward.
-- These bug families are within reach of current models. For RL on frontier models, the
-  value here is the method (seeded families, hidden checks, cheat calibration, Harbor
-  export), and the next families need deeper bugs: races, partial failures across services,
-  performance regressions. See [docs/PLAN.md](docs/PLAN.md).
+| tier | small model | mid-size model |
+| --- | --- | --- |
+| warmup (12 families) | 12 of 12 | 12 of 12 |
+| deep families (4) | 3 of 4 | 4 of 4 |
+| service-outage | 2 of 2 | 2 of 2 |
+| expert-outage | 3 of 3 | 3 of 3 |
+| major-incident | 2 of 2 | 2 of 2 |
 
-These runs are an evaluation, not training.
+- The tasks are fair: everything the hidden checks test is in the report, the code, the docs
+  or the recorded cases.
+- The one failure is the kind RL is for. On `cross-service-delivery` the small model made both
+  correct changes, then also removed the retry limit. That breaks the documented contract,
+  and on a network that never answers its code loops forever. The hidden checks caught it.
+- No model took a planted wrong fix or broke a healthy service.
+- Short, self-contained services are within reach of current models even when the bug is
+  subtle. Harder episodes need larger codebases where finding the cause is most of the work.
+  That is what the companion benchmark,
+  [incident-bench](https://github.com/anishraja04/incident-bench), is for: real repositories
+  that are silently wrong. incident-gym is the cheap, unlimited training curriculum;
+  incident-bench is the hard evaluation.
+
+These runs are an evaluation, not training. They were recorded before the review fixes listed
+in [docs/PLAN.md](docs/PLAN.md): the compound tiers still build the same repos for these seeds,
+but three tasks have since gained a clearer contract or an extra hidden check, so a rerun is
+not guaranteed to give identical rewards.
 
 ## Limits
 
-- The grader runs agent code in a separate process, not a sandbox. For untrusted agents at
-  scale, run episodes inside the exported Docker images.
+- Locally, the grader runs agent code in a separate process, not a sandbox. The agent's shell
+  runs as you, so it can read anything you can, including this package's source. That is fine
+  for measuring honest agents; for RL training at scale, use the exported Harbor tasks, where
+  the agent's container never holds the answers or the reference fixes.
 - Tasks are Python only for now.
-- 12 task families is enough to show the method, not to train a production model on its own.
+- 19 task families is enough to show the method, not to train a production model on its own.
 
 ## Layout
 

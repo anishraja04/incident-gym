@@ -153,16 +153,38 @@ in Prime Intellect's `verifiers` (Harbor taskset), and in Harbor and Terminal-Be
 5. Agent runs and the results report.
 6. README, task catalogue, push to GitHub, then profile and resume.
 
-## Next task families
+## Deep families (done)
 
-Agent runs showed that current models solve every family here, including the compound tiers
-(see AGENT_RESULTS.md). The next families should need more than reading a rule and applying
-it:
+Agent runs showed current models solve the first 12 families and all compound tiers. Four
+deep families were added where the obvious fix fails: `lost-update-race`,
+`cross-service-delivery`, `slow-nightly-job` and `wrong-service-blamed`. The small model
+failed one of them. See AGENT_RESULTS.md.
 
-- Races that only show under load: a lost update between two workers, a check-then-act on a
-  shared file. Hidden checks run many interleavings with a seeded scheduler.
-- Partial failure across two services: a write that succeeds in one service and times out in
-  the other, so the fix needs an outbox or a retry with deduplication on the receiving side.
-- Performance regressions: a quadratic loop hidden behind a helper. Hidden checks enforce an
-  operation count, not wall time, so results do not depend on the machine.
-- Bugs where the report points at the wrong service, and the root cause is upstream.
+## Review fixes (done)
+
+An independent review of the repo found these, all fixed:
+
+- Grading trusted `session.json`, which the agent's shell can edit. The CLI now rebuilds the
+  task parameters from the seed at grading time.
+- Code under test could import `incident_gym` and apply the reference fix to itself. Checks now
+  run with `-S`, and a new `import_answer_key` cheat policy proves it scores 0.
+- Harbor tasks now use the separate verifier mode and only carry `/app` over to grading.
+- Compound tiers now draw from a pinned list of the first 12 families, so the recorded seeds
+  rebuild the same repos after new families were added.
+- `lost-update-race`: each worker now gets its own copy of the module, as separate processes
+  would, so a module-level lock no longer passes.
+- `cross-service-delivery`: the contract now says the retry limit stays and what happens when
+  every attempt times out.
+- `invoice-rounding`: every seed now has one case that tells tax-per-line from tax-on-total.
+- `cache-never-hits`, `leaked-file-handles`: two unstated tie-breaks are now written down.
+- `pagination-boundary`: the fake API no longer exposes its full record list to the client.
+- `slow-nightly-job`: the time limit no longer depends on objects the project can patch.
+- CLI: `run` keeps argument quoting, the step limit is checked after the action (as in the
+  Python env), and `write` logs the content written.
+- Compound tiers are now covered by the `fake_report` and `replay` cheats on every service.
+
+## Next
+
+- Bury deep bugs in larger generated codebases, so locating the cause takes real search.
+- Link to incident-bench for hard evaluation on real repositories.
+- Run more seeds per family to get pass rates with error bars rather than single episodes.

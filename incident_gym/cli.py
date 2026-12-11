@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import shutil
 import sys
 import time
@@ -57,19 +58,28 @@ def _log(session: Path, entry: dict) -> None:
 
 
 def _step(session: Path, state: dict, action: dict) -> None:
+    """Count and log an action before it runs."""
     if state["done"]:
         sys.exit("this episode is finished")
     state["steps"] += 1
     _save(session, state)
     _log(session, {"step": state["steps"], "action": action})
-    if state["steps"] >= state["max_steps"] and action.get("tool") != "submit":
+
+
+def _after(session: Path, state: dict) -> None:
+    """After the action has run: grade if that was the last allowed step (same as the env)."""
+    if state["steps"] >= state["max_steps"]:
         print(f"[step limit of {state['max_steps']} reached, grading now]")
         _finish(session, state)
 
 
 def _finish(session: Path, state: dict) -> None:
     task = get_task(state["task"])
-    result = grade(task, Path(state["workspace"]), state["params"], state["seed"])
+    # Rebuild the parameters from the seed rather than trusting session.json, which the
+    # agent's shell can reach.
+    scratch, params = build_workspace(task, state["seed"])
+    shutil.rmtree(scratch, ignore_errors=True)
+    result = grade(task, Path(state["workspace"]), params, state["seed"])
     state["done"] = True
     state["reward"] = result.reward
     state["passed"] = result.passed
@@ -108,11 +118,13 @@ def cmd_start(args) -> None:
 def cmd_run(args) -> None:
     session = Path(args.session)
     state = _load(session)
-    cmd = " ".join(args.cmd).strip()
-    if cmd.startswith("-- "):
-        cmd = cmd[3:]
+    parts = list(args.cmd)
+    if parts and parts[0] == "--":
+        parts = parts[1:]
+    cmd = parts[0] if len(parts) == 1 else shlex.join(parts)
     _step(session, state, {"tool": "run", "cmd": cmd})
     print(tools.run(Path(state["workspace"]), cmd))
+    _after(session, state)
 
 
 def cmd_read(args) -> None:
@@ -123,6 +135,7 @@ def cmd_read(args) -> None:
         print(tools.read(Path(state["workspace"]), args.path))
     except tools.ToolError as err:
         print(f"error: {err}")
+    _after(session, state)
 
 
 def cmd_write(args) -> None:
@@ -130,11 +143,12 @@ def cmd_write(args) -> None:
     state = _load(session)
     content = Path(args.from_file).read_text(encoding="utf-8") if args.from_file \
         else sys.stdin.read()
-    _step(session, state, {"tool": "write", "path": args.path, "chars": len(content)})
+    _step(session, state, {"tool": "write", "path": args.path, "content": content[:50000]})
     try:
         print(tools.write(Path(state["workspace"]), args.path, content))
     except tools.ToolError as err:
         print(f"error: {err}")
+    _after(session, state)
 
 
 def cmd_submit(args) -> None:

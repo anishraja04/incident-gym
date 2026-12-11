@@ -1,0 +1,18 @@
+{
+  "task": "cross-service-delivery",
+  "seed": 701,
+  "params": {
+    "symptom": "Finance says the ledger totals do not match orders. Some orders are booked twice in ledger, and a few confirmed orders never show up at all. It started when we moved ledger to the other region and the network between them got worse.",
+    "module": "orders.publisher",
+    "handler": "ledger.handler",
+    "transport": "orders.transport",
+    "attempts": 3
+  },
+  "workspace": "<home>/AppData\\Local\\Temp\\igym-cross-service-delivery-fugjiof3",
+  "steps": 6,
+  "max_steps": 40,
+  "done": true,
+  "reward": 0.0,
+  "passed": 0,
+  "total": 6
+}
