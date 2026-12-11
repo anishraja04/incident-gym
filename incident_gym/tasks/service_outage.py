@@ -108,8 +108,9 @@ def build_parts(rng: random.Random, ws: Path, evidence: bool, broken_count: int 
                 service, n = f"{base}-{n}", n + 1
             if evidence:
                 add_evidence(family, tmp, params, part_seed)
-            shutil.copytree(tmp, ws / "services" / service,
-                            ignore=shutil.ignore_patterns("__pycache__"))
+            dest = ws / "services" / service
+            shutil.copytree(tmp, dest, ignore=shutil.ignore_patterns("__pycache__"))
+            dest.chmod(0o755)  # mkdtemp made it 0700; other users must be able to read it
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         parts.append({"family": family_id, "service": service, "seed": part_seed,
