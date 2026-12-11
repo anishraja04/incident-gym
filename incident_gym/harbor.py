@@ -120,6 +120,9 @@ def export_one(task: ModuleType, seed: int, out_root: Path) -> Path:
         task.solve(fixed, params)
         app = out / "environment" / "app"
         shutil.copytree(ws, app, ignore=shutil.ignore_patterns("__pycache__"))
+        # The verifier runs the project as an unprivileged user, so everything must be readable.
+        for path in [app, *app.rglob("*")]:
+            path.chmod(0o755 if path.is_dir() else 0o644)
         (out / "environment" / "Dockerfile").write_text(DOCKERFILE, encoding="utf-8")
         (out / "instruction.md").write_text(_instruction(params), encoding="utf-8")
         (out / "task.toml").write_text(TOML.format(
