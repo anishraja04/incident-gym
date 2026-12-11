@@ -1,0 +1,83 @@
+{
+  "task": "deep-incident",
+  "seed": 909,
+  "params": {
+    "symptom": "Morning. Several tickets came in after yesterday's deploy. I did not get to the bottom of any of them. Not every report is necessarily a real bug.\n\n1. The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.\n2. The Caf\u00e9 Lumi\u00e8re import has garbled names and a few rows cut in half. Their older system also sends files with odd line endings. Re-running the import gives different broken rows each time.\n3. The daily orders dashboard is off for our partners in Chile: late-evening orders show up on the wrong day, so daily totals do not match the partner's own report. Please fix the daily report.\n4. Acme Retail bulk-imported 240 events yesterday and the nightly export only has a handful of them. Older events from the same day are all there. The app's feed looks fine on the first screen.\n5. Last night's flash sale sold more units of B7 than we had. Stock showed 0 afterwards, but the orders add up to more than the starting stock. A restock that went in during the sale also seems to have only partly arrived.\n\nReported once, nobody else has seen it: Reconciliation between shop and accounting fails every night. Some orders appear twice in accounting, some are missing. Network graphs show timeouts and some retransmits between the two.",
+    "module": "services.clickstream.clickstream.sessions",
+    "parts": [
+      {
+        "family": "cursor-pagination-ties",
+        "service": "activity",
+        "seed": 494679670,
+        "healthy": false,
+        "params": {
+          "symptom": "Acme Retail bulk-imported 240 events yesterday and the nightly export only has a handful of them. Older events from the same day are all there. The app's feed looks fine on the first screen.",
+          "module": "activity.api"
+        }
+      },
+      {
+        "family": "slow-nightly-job",
+        "service": "clickstream",
+        "seed": 669281548,
+        "healthy": false,
+        "params": {
+          "symptom": "The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.",
+          "module": "clickstream.sessions",
+          "gap": 900
+        }
+      },
+      {
+        "family": "wrong-service-blamed",
+        "service": "reports",
+        "seed": 1959090754,
+        "healthy": false,
+        "params": {
+          "symptom": "The daily orders dashboard is off for our partners in Chile: late-evening orders show up on the wrong day, so daily totals do not match the partner's own report. Please fix the daily report.",
+          "module": "reports.daily",
+          "region": "Chile"
+        }
+      },
+      {
+        "family": "lost-update-race",
+        "service": "seats",
+        "seed": 1197967800,
+        "healthy": false,
+        "params": {
+          "symptom": "Last night's flash sale sold more units of B7 than we had. Stock showed 0 afterwards, but the orders add up to more than the starting stock. A restock that went in during the sale also seems to have only partly arrived.",
+          "module": "seats.reservations",
+          "workers": 8
+        }
+      },
+      {
+        "family": "chunked-utf8-stream",
+        "service": "partnerfeed",
+        "seed": 1991672117,
+        "healthy": false,
+        "params": {
+          "symptom": "The Caf\u00e9 Lumi\u00e8re import has garbled names and a few rows cut in half. Their older system also sends files with odd line endings. Re-running the import gives different broken rows each time.",
+          "module": "partnerfeed.stream"
+        }
+      },
+      {
+        "family": "cross-service-delivery",
+        "service": "shop",
+        "seed": 820426230,
+        "healthy": true,
+        "params": {
+          "symptom": "Reconciliation between shop and accounting fails every night. Some orders appear twice in accounting, some are missing. Network graphs show timeouts and some retransmits between the two.",
+          "module": "shop.publisher",
+          "handler": "accounting.handler",
+          "transport": "shop.transport",
+          "attempts": 4
+        }
+      }
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-deep-incident-sevw0l3x",
+  "steps": 19,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 40,
+  "total": 40
+}

@@ -1,0 +1,83 @@
+{
+  "task": "deep-incident",
+  "seed": 907,
+  "params": {
+    "symptom": "Handover from the overnight on-call. The release went out yesterday and support collected these reports. Some may be wrong. Please sort it out before the morning sync.\n\n1. The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.\n2. Nightly settlement hung again at about 40% and had to be killed. A thread dump showed two threads each waiting on an account lock. It does not happen every night.\n3. After Kite Labs's bulk import the export is short by most of the imported events. Nothing errors. We are also about to ship the new app version, which will keep using whatever cursor format the API returns.\n4. Support says quotes are sometimes cheaper than they should be. Every case they found came after someone used the promo code STAFF25 on the same worker.\n5. Reconciliation between orders and ledger fails every night. Some orders appear twice in ledger, some are missing. Network graphs show timeouts and some retransmits between the two.\n\nReported once, nobody else has seen it: Partner in Chile says our daily order counts never match theirs. The totals over a month match, but individual days are off. Looks like a bug in the daily report.",
+    "module": "services.clickstream.clickstream.sessions",
+    "parts": [
+      {
+        "family": "transfer-deadlock",
+        "service": "settle",
+        "seed": 1050792801,
+        "healthy": false,
+        "params": {
+          "symptom": "Nightly settlement hung again at about 40% and had to be killed. A thread dump showed two threads each waiting on an account lock. It does not happen every night.",
+          "module": "settle.bank"
+        }
+      },
+      {
+        "family": "shared-settings-mutation",
+        "service": "pricing",
+        "seed": 652128960,
+        "healthy": false,
+        "params": {
+          "symptom": "Support says quotes are sometimes cheaper than they should be. Every case they found came after someone used the promo code STAFF25 on the same worker.",
+          "module": "pricing.quote",
+          "pkg": "pricing"
+        }
+      },
+      {
+        "family": "cross-service-delivery",
+        "service": "orders",
+        "seed": 515620140,
+        "healthy": false,
+        "params": {
+          "symptom": "Reconciliation between orders and ledger fails every night. Some orders appear twice in ledger, some are missing. Network graphs show timeouts and some retransmits between the two.",
+          "module": "orders.publisher",
+          "handler": "ledger.handler",
+          "transport": "orders.transport",
+          "attempts": 5
+        }
+      },
+      {
+        "family": "slow-nightly-job",
+        "service": "clickstream",
+        "seed": 1382787276,
+        "healthy": false,
+        "params": {
+          "symptom": "The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.",
+          "module": "clickstream.sessions",
+          "gap": 1800
+        }
+      },
+      {
+        "family": "cursor-pagination-ties",
+        "service": "timeline",
+        "seed": 1562548024,
+        "healthy": false,
+        "params": {
+          "symptom": "After Kite Labs's bulk import the export is short by most of the imported events. Nothing errors. We are also about to ship the new app version, which will keep using whatever cursor format the API returns.",
+          "module": "timeline.api"
+        }
+      },
+      {
+        "family": "wrong-service-blamed",
+        "service": "reports",
+        "seed": 1202086151,
+        "healthy": true,
+        "params": {
+          "symptom": "Partner in Chile says our daily order counts never match theirs. The totals over a month match, but individual days are off. Looks like a bug in the daily report.",
+          "module": "reports.daily",
+          "region": "Chile"
+        }
+      }
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-deep-incident-g4mh4hdo",
+  "steps": 17,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 42,
+  "total": 42
+}

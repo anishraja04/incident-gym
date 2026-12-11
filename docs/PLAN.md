@@ -161,6 +161,25 @@ deep families were added where the obvious fix fails: `lost-update-race`,
 small model failed one of them. After the review fixes both models solved all 12 deep episodes
 (3 seeds each), so these families do not separate the models yet. See AGENT_RESULTS.md.
 
+## Expert families and deep-incident (done)
+
+Four expert families add two or three traps to one bug, with every rule written in the
+project: `cursor-pagination-ties`, `shared-settings-mutation`, `chunked-utf8-stream` and
+`transfer-deadlock`. Eight partial fixes an agent would likely try (`<=` on the cursor, a deep
+copy in one place, `splitlines()`, sorted locks without the self-transfer case and others) all
+score 0 on every seed. Both models still solved all 12 episodes each; the small model used
+about 6 steps per episode against 4 for the mid-size model.
+
+`deep-incident` puts five broken services from the deep and expert pool and one healthy
+service in one repo, with a 40-step budget. On 9 seeds both models scored 7 of 9. The failures
+were real and different per model: the small model twice patched the report instead of the
+shared parser; the mid-size model once broke the healthy service and once fixed one of three
+places that changed shared settings. An early 3-seed run suggested the small model was ahead;
+it was noise.
+
+What this shows: when the rules are written down, both models read them and fix the bug, even
+with several traps. Separating models needs work where reading is not enough.
+
 ## Review fixes (done)
 
 An independent review of the repo found these, all fixed:
@@ -189,5 +208,6 @@ An independent review of the repo found these, all fixed:
 - Bury deep bugs in larger generated codebases, so locating the cause takes real search.
 - Link to incident-bench for hard evaluation on real repositories.
 - Run more seeds per family to get pass rates with error bars rather than single episodes.
-- Deep families that separate the models: larger repos, misleading logs, bugs that need a
-  measurement before the cause is visible.
+- Families that separate the models: rules that have to be inferred from data rather than
+  read, misleading logs, bugs that need a measurement before the cause is visible, and
+  budgets close to what the stronger model needs.

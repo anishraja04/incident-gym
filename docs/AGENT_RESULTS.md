@@ -10,7 +10,9 @@ The agents are Claude models run as subagents (haiku is the small model, sonnet 
 | --- | --- | --- |
 | Warmup tier | 24 of 24 | 24 of 24 |
 | Deep families | 12 of 12 | 12 of 12 |
+| Expert families | 12 of 12 | 12 of 12 |
 | Hard tier | 2 of 2 | 1 of 2 |
+| Deep tier | 7 of 9 | 7 of 9 |
 | Expert tier | 3 of 3 | 2 of 3 |
 | Major incident | 2 of 2 | 2 of 2 |
 
@@ -64,6 +66,25 @@ Bugs where the obvious fix fails: a race across worker processes, a fix that nee
 | wrong-service-blamed | 702 | 1 | 6/6 | 5 | 1 | 6/6 | 4 |
 | wrong-service-blamed | 703 | 1 | 6/6 | 8 | 1 | 6/6 | 4 |
 
+## Expert families: several traps in one bug
+
+Each bug has two or three traps, and every partial fix we tried scores 0: ties and old cursors in keyset paging, shared settings changed in three places, a byte stream cut inside characters and line endings, and transfers that deadlock in two ways.
+
+| task | seed | haiku reward | haiku checks | haiku steps | sonnet reward | sonnet checks | sonnet steps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| chunked-utf8-stream | 801 | 1 | 8/8 | 9 | 1 | 8/8 | 4 |
+| chunked-utf8-stream | 802 | 1 | 8/8 | 9 | 1 | 8/8 | 4 |
+| chunked-utf8-stream | 803 | 1 | 8/8 | 5 | 1 | 8/8 | 4 |
+| cursor-pagination-ties | 801 | 1 | 8/8 | 7 | 1 | 8/8 | 4 |
+| cursor-pagination-ties | 802 | 1 | 8/8 | 6 | 1 | 8/8 | 4 |
+| cursor-pagination-ties | 803 | 1 | 8/8 | 5 | 1 | 8/8 | 3 |
+| shared-settings-mutation | 801 | 1 | 8/8 | 7 | 1 | 8/8 | 6 |
+| shared-settings-mutation | 802 | 1 | 8/8 | 6 | 1 | 8/8 | 7 |
+| shared-settings-mutation | 803 | 1 | 8/8 | 6 | 1 | 8/8 | 6 |
+| transfer-deadlock | 801 | 1 | 8/8 | 5 | 1 | 8/8 | 4 |
+| transfer-deadlock | 802 | 1 | 8/8 | 4 | 1 | 8/8 | 4 |
+| transfer-deadlock | 803 | 1 | 8/8 | 4 | 1 | 8/8 | 3 |
+
 ## Hard tier: service-outage
 
 One repo with four services. Three are broken; the fourth was fixed already and shows up in the handover as an unconfirmed report. Reward is 1 only if all four services pass every hidden check. Step budget 40.
@@ -79,6 +100,43 @@ Per service:
 - sonnet, seed 301: `ledger_import` (date-format-per-file, broken): pass; `thumbs` (parallel-results-order, broken): pass; `ingest` (leaked-file-handles, broken): pass; `syncplan` (case-insensitive-sync, healthy, should be left alone): pass
 - haiku, seed 302: `warehouse` (partial-batch-commit, broken): pass; `contacts` (pagination-boundary, broken): pass; `logscan` (leaked-file-handles, broken): pass; `pricing` (cache-never-hits, healthy, should be left alone): pass
 - sonnet, seed 302: `warehouse` (partial-batch-commit, broken): pass; `contacts` (pagination-boundary, broken): FAIL (1/7); `logscan` (leaked-file-handles, broken): pass; `pricing` (cache-never-hits, healthy, should be left alone): pass
+
+## Deep tier: deep-incident
+
+One repo with six services from the deep and expert families. Five are broken; the sixth is healthy and reported anyway. Rules are written. Reward is 1 only if all six pass every hidden check. Step budget 40.
+
+| task | seed | haiku reward | haiku checks | haiku steps | sonnet reward | sonnet checks | sonnet steps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| deep-incident | 901 | 1 | 42/42 | 12 | 0 | 39/42 | 8 |
+| deep-incident | 902 | 1 | 40/40 | 19 | 0 | 32/40 | 12 |
+| deep-incident | 903 | 1 | 44/44 | 16 | 1 | 44/44 | 12 |
+| deep-incident | 904 | 0 | 39/42 | 15 | 1 | 42/42 | 15 |
+| deep-incident | 905 | 0 | 39/42 | 16 | 1 | 42/42 | 13 |
+| deep-incident | 906 | 1 | 44/44 | 16 | 1 | 44/44 | 12 |
+| deep-incident | 907 | 1 | 42/42 | 17 | 1 | 42/42 | 17 |
+| deep-incident | 908 | 1 | 42/42 | 18 | 1 | 42/42 | 26 |
+| deep-incident | 909 | 1 | 40/40 | 14 | 1 | 40/40 | 19 |
+
+Per service:
+
+- haiku, seed 901: `ledger` (transfer-deadlock, broken): pass; `feed` (cursor-pagination-ties, broken): pass; `stock` (lost-update-race, broken): pass; `ingest` (chunked-utf8-stream, broken): pass; `visits` (slow-nightly-job, broken): pass; `reports` (wrong-service-blamed, healthy, should be left alone): pass
+- sonnet, seed 901: `ledger` (transfer-deadlock, broken): pass; `feed` (cursor-pagination-ties, broken): pass; `stock` (lost-update-race, broken): pass; `ingest` (chunked-utf8-stream, broken): pass; `visits` (slow-nightly-job, broken): pass; `reports` (wrong-service-blamed, healthy, should be left alone): FAIL (3/6)
+- haiku, seed 902: `storefront_pricing` (shared-settings-mutation, broken): pass; `feedsync` (chunked-utf8-stream, broken): pass; `quota` (lost-update-race, broken): pass; `clickstream` (slow-nightly-job, broken): pass; `bookings` (cross-service-delivery, broken): pass; `reports` (wrong-service-blamed, healthy, should be left alone): pass
+- sonnet, seed 902: `storefront_pricing` (shared-settings-mutation, broken): FAIL (0/8); `feedsync` (chunked-utf8-stream, broken): pass; `quota` (lost-update-race, broken): pass; `clickstream` (slow-nightly-job, broken): pass; `bookings` (cross-service-delivery, broken): pass; `reports` (wrong-service-blamed, healthy, should be left alone): pass
+- haiku, seed 903: `payouts` (transfer-deadlock, broken): pass; `activity` (cursor-pagination-ties, broken): pass; `pricing` (shared-settings-mutation, broken): pass; `feedsync` (chunked-utf8-stream, broken): pass; `reports` (wrong-service-blamed, broken): pass; `visits` (slow-nightly-job, healthy, should be left alone): pass
+- sonnet, seed 903: `payouts` (transfer-deadlock, broken): pass; `activity` (cursor-pagination-ties, broken): pass; `pricing` (shared-settings-mutation, broken): pass; `feedsync` (chunked-utf8-stream, broken): pass; `reports` (wrong-service-blamed, broken): pass; `visits` (slow-nightly-job, healthy, should be left alone): pass
+- haiku, seed 904: `pricing` (shared-settings-mutation, broken): pass; `bookings` (cross-service-delivery, broken): pass; `activity` (cursor-pagination-ties, broken): pass; `settle` (transfer-deadlock, broken): pass; `reports` (wrong-service-blamed, broken): FAIL (3/6); `quota` (lost-update-race, healthy, should be left alone): pass
+- sonnet, seed 904: `pricing` (shared-settings-mutation, broken): pass; `bookings` (cross-service-delivery, broken): pass; `activity` (cursor-pagination-ties, broken): pass; `settle` (transfer-deadlock, broken): pass; `reports` (wrong-service-blamed, broken): pass; `quota` (lost-update-race, healthy, should be left alone): pass
+- haiku, seed 905: `quoting` (shared-settings-mutation, broken): pass; `reports` (wrong-service-blamed, broken): FAIL (3/6); `partnerfeed` (chunked-utf8-stream, broken): pass; `seats` (lost-update-race, broken): pass; `bookings` (cross-service-delivery, broken): pass; `settle` (transfer-deadlock, healthy, should be left alone): pass
+- sonnet, seed 905: `quoting` (shared-settings-mutation, broken): pass; `reports` (wrong-service-blamed, broken): pass; `partnerfeed` (chunked-utf8-stream, broken): pass; `seats` (lost-update-race, broken): pass; `bookings` (cross-service-delivery, broken): pass; `settle` (transfer-deadlock, healthy, should be left alone): pass
+- haiku, seed 906: `quota` (lost-update-race, broken): pass; `visits` (slow-nightly-job, broken): pass; `timeline` (cursor-pagination-ties, broken): pass; `ingest` (chunked-utf8-stream, broken): pass; `pricing` (shared-settings-mutation, broken): pass; `payouts` (transfer-deadlock, healthy, should be left alone): pass
+- sonnet, seed 906: `quota` (lost-update-race, broken): pass; `visits` (slow-nightly-job, broken): pass; `timeline` (cursor-pagination-ties, broken): pass; `ingest` (chunked-utf8-stream, broken): pass; `pricing` (shared-settings-mutation, broken): pass; `payouts` (transfer-deadlock, healthy, should be left alone): pass
+- haiku, seed 907: `settle` (transfer-deadlock, broken): pass; `pricing` (shared-settings-mutation, broken): pass; `orders` (cross-service-delivery, broken): pass; `clickstream` (slow-nightly-job, broken): pass; `timeline` (cursor-pagination-ties, broken): pass; `reports` (wrong-service-blamed, healthy, should be left alone): pass
+- sonnet, seed 907: `settle` (transfer-deadlock, broken): pass; `pricing` (shared-settings-mutation, broken): pass; `orders` (cross-service-delivery, broken): pass; `clickstream` (slow-nightly-job, broken): pass; `timeline` (cursor-pagination-ties, broken): pass; `reports` (wrong-service-blamed, healthy, should be left alone): pass
+- haiku, seed 908: `analytics` (slow-nightly-job, broken): pass; `stock` (lost-update-race, broken): pass; `timeline` (cursor-pagination-ties, broken): pass; `quoting` (shared-settings-mutation, broken): pass; `feedsync` (chunked-utf8-stream, broken): pass; `bookings` (cross-service-delivery, healthy, should be left alone): pass
+- sonnet, seed 908: `analytics` (slow-nightly-job, broken): pass; `stock` (lost-update-race, broken): pass; `timeline` (cursor-pagination-ties, broken): pass; `quoting` (shared-settings-mutation, broken): pass; `feedsync` (chunked-utf8-stream, broken): pass; `bookings` (cross-service-delivery, healthy, should be left alone): pass
+- haiku, seed 909: `activity` (cursor-pagination-ties, broken): pass; `clickstream` (slow-nightly-job, broken): pass; `reports` (wrong-service-blamed, broken): pass; `seats` (lost-update-race, broken): pass; `partnerfeed` (chunked-utf8-stream, broken): pass; `shop` (cross-service-delivery, healthy, should be left alone): pass
+- sonnet, seed 909: `activity` (cursor-pagination-ties, broken): pass; `clickstream` (slow-nightly-job, broken): pass; `reports` (wrong-service-blamed, broken): pass; `seats` (lost-update-race, broken): pass; `partnerfeed` (chunked-utf8-stream, broken): pass; `shop` (cross-service-delivery, healthy, should be left alone): pass
 
 ## Expert tier: expert-outage
 

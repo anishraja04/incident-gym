@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 SESSIONS = ROOT / "runs" / "sessions"
-COMPOUND = ("service-outage", "expert-outage", "major-incident")
+COMPOUND = ("service-outage", "expert-outage", "major-incident", "deep-incident")
 
 from incident_gym.env import build_workspace  # noqa: E402
 from incident_gym.grader import grade_seed_rng  # noqa: E402
@@ -101,6 +101,8 @@ def _rate(rows: list[dict]) -> str:
 
 
 DEEP = ("lost-update-race", "cross-service-delivery", "slow-nightly-job", "wrong-service-blamed")
+EXPERT = ("cursor-pagination-ties", "shared-settings-mutation", "chunked-utf8-stream",
+          "transfer-deadlock")
 
 TIERS = [
     ("Warmup tier: one service, one bug", None,
@@ -109,10 +111,18 @@ TIERS = [
      "Bugs where the obvious fix fails: a race across worker processes, a fix that needs both "
      "sides of a service boundary, a job that is quadratic in two places, and a report that "
      "blames the wrong service."),
+    ("Expert families: several traps in one bug", EXPERT,
+     "Each bug has two or three traps, and every partial fix we tried scores 0: ties and old "
+     "cursors in keyset paging, shared settings changed in three places, a byte stream cut "
+     "inside characters and line endings, and transfers that deadlock in two ways."),
     ("Hard tier: service-outage", "service-outage",
      "One repo with four services. Three are broken; the fourth was fixed already and shows up "
      "in the handover as an unconfirmed report. Reward is 1 only if all four services pass "
      "every hidden check. Step budget 40."),
+    ("Deep tier: deep-incident", "deep-incident",
+     "One repo with six services from the deep and expert families. Five are broken; the "
+     "sixth is healthy and reported anyway. Rules are written. Reward is 1 only if all six "
+     "pass every hidden check. Step budget 40."),
     ("Expert tier: expert-outage", "expert-outage",
      "Same shape as the hard tier, but every service lost its written rules. Each service has "
      "cases recorded from the old system and a script that replays them. Hidden checks use "
@@ -161,7 +171,8 @@ def main() -> None:
         elif task_id:
             tier = [r for r in rows if r["task"] == task_id]
         else:
-            tier = [r for r in rows if r["task"] not in COMPOUND and r["task"] not in DEEP]
+            tier = [r for r in rows if r["task"] not in COMPOUND and r["task"] not in DEEP
+                    and r["task"] not in EXPERT]
         if not any(r["done"] for r in tier):
             continue
         summary.append(f"| {title.split(':')[0]} | " + " | ".join(

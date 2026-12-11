@@ -20,6 +20,10 @@ Each task is a small Python project with one real bug. The project's own tests p
 | `cross-service-delivery` | distributed | hard | Orders missing from the ledger or booked twice | Keep one event id across retries but leave the consumer alone. Retransmits still book twice. |
 | `slow-nightly-job` | performance | hard | Nightly sessions job takes hours since traffic grew | Use a set in dedupe. That loop gets fast; the backward scan is still quadratic. |
 | `wrong-service-blamed` | distributed | hard | Daily report puts late orders on the wrong day | Parse timestamps correctly inside the report only. The SLA checker, on the shared parser, stays wrong. |
+| `cursor-pagination-ties` | data-consistency | expert | Export misses events after a bulk import | Use `<=` on the timestamp cursor. Tied events now repeat and a long tie never ends; a (ts, id) cursor that drops old plain-number cursors also fails. |
+| `shared-settings-mutation` | state | expert | Promo discount sticks to every later quote | Copy the settings in the promo handler. The regional tax and the tier report still change shared settings; a deep copy in get_settings alone loses admin overrides. |
+| `chunked-utf8-stream` | platform | expert | Partner feed import garbles names and splits rows | Join all chunks before decoding. The text is right but nothing streams; splitlines() or a per-chunk CR check still break rows. |
+| `transfer-deadlock` | concurrency | expert | Nightly settlement hangs | One lock for the whole bank. No deadlock, but unrelated transfers no longer run in parallel; ordered locks without the self-transfer case still hang. |
 
 ## Compound tiers
 

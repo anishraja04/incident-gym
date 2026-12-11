@@ -1,0 +1,83 @@
+{
+  "task": "deep-incident",
+  "seed": 904,
+  "params": {
+    "symptom": "Morning. Several tickets came in after yesterday's deploy. I did not get to the bottom of any of them. Not every report is necessarily a real bug.\n\n1. Finance says the billing totals do not match bookings. Some orders are booked twice in billing, and a few confirmed orders never show up at all. It started when we moved billing to the other region and the network between them got worse.\n2. Support says quotes are sometimes cheaper than they should be. Every case they found came after someone used the promo code WELCOME10 on the same worker.\n3. Northwind bulk-imported 312 events yesterday and the nightly export only has a handful of them. Older events from the same day are all there. The app's feed looks fine on the first screen.\n4. Settlement got stuck twice this week. The dump shows threads blocked inside transfer. One of the stuck batches also had a few transfers where the source and destination were the same merchant.\n5. The daily orders dashboard is off for our partners in Chile: late-evening orders show up on the wrong day, so daily totals do not match the partner's own report. Please fix the daily report.\n\nOne more, possibly a user mistake: During busy periods stock numbers drift: we oversell, and restocks that the warehouse confirmed do not fully show up. Quiet periods are fine. Someone suggested adding a lock.",
+    "module": "services.bookings.bookings.publisher",
+    "parts": [
+      {
+        "family": "shared-settings-mutation",
+        "service": "pricing",
+        "seed": 990872693,
+        "healthy": false,
+        "params": {
+          "symptom": "Support says quotes are sometimes cheaper than they should be. Every case they found came after someone used the promo code WELCOME10 on the same worker.",
+          "module": "pricing.quote",
+          "pkg": "pricing"
+        }
+      },
+      {
+        "family": "cross-service-delivery",
+        "service": "bookings",
+        "seed": 1962292093,
+        "healthy": false,
+        "params": {
+          "symptom": "Finance says the billing totals do not match bookings. Some orders are booked twice in billing, and a few confirmed orders never show up at all. It started when we moved billing to the other region and the network between them got worse.",
+          "module": "bookings.publisher",
+          "handler": "billing.handler",
+          "transport": "bookings.transport",
+          "attempts": 3
+        }
+      },
+      {
+        "family": "cursor-pagination-ties",
+        "service": "activity",
+        "seed": 2041924358,
+        "healthy": false,
+        "params": {
+          "symptom": "Northwind bulk-imported 312 events yesterday and the nightly export only has a handful of them. Older events from the same day are all there. The app's feed looks fine on the first screen.",
+          "module": "activity.api"
+        }
+      },
+      {
+        "family": "transfer-deadlock",
+        "service": "settle",
+        "seed": 666356744,
+        "healthy": false,
+        "params": {
+          "symptom": "Settlement got stuck twice this week. The dump shows threads blocked inside transfer. One of the stuck batches also had a few transfers where the source and destination were the same merchant.",
+          "module": "settle.bank"
+        }
+      },
+      {
+        "family": "wrong-service-blamed",
+        "service": "reports",
+        "seed": 401689686,
+        "healthy": false,
+        "params": {
+          "symptom": "The daily orders dashboard is off for our partners in Chile: late-evening orders show up on the wrong day, so daily totals do not match the partner's own report. Please fix the daily report.",
+          "module": "reports.daily",
+          "region": "Chile"
+        }
+      },
+      {
+        "family": "lost-update-race",
+        "service": "quota",
+        "seed": 2104882852,
+        "healthy": true,
+        "params": {
+          "symptom": "During busy periods stock numbers drift: we oversell, and restocks that the warehouse confirmed do not fully show up. Quiet periods are fine. Someone suggested adding a lock.",
+          "module": "quota.reservations",
+          "workers": 6
+        }
+      }
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-deep-incident-zy6z9mm7",
+  "steps": 15,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 42,
+  "total": 42
+}

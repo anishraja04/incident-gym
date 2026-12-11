@@ -29,7 +29,7 @@ CATEGORY = "compound"
 DIFFICULTY = "hard"
 ENTRY = ("", "")
 BROKEN = 3
-COMPOUND = {"service_outage", "expert_outage", "major_incident"}
+COMPOUND = {"service_outage", "expert_outage", "major_incident", "deep_incident"}
 # The families a compound tier draws from. Pinned so a seed always builds the same repo, even
 # when new families are added; recorded agent runs stay reproducible. New families go into a
 # new tier rather than into this list.
@@ -41,7 +41,7 @@ POOL = (
 )
 
 
-def _families():
+def _families(pool=POOL):
     import incident_gym.tasks as pkg
     mods = []
     for info in pkgutil.iter_modules(pkg.__path__):
@@ -49,11 +49,16 @@ def _families():
             continue
         mods.append(importlib.import_module(f"incident_gym.tasks.{info.name}"))
     mods.sort(key=lambda m: m.ID)
-    return {m.ID: m for m in mods if m.ID in POOL}
+    return {m.ID: m for m in mods if m.ID in pool}
 
 
-def _call_source() -> str:
-    sources = {tid: textwrap.dedent(m.CALL) for tid, m in _families().items()}
+def _any_family(family_id: str):
+    """Look a family up by id, whichever tier's pool it came from."""
+    return _families((family_id,))[family_id]
+
+
+def _call_source(pool=POOL) -> str:
+    sources = {tid: textwrap.dedent(m.CALL) for tid, m in _families(pool).items()}
     return (
         "import os, sys\n"
         f"_SOURCES = {sources!r}\n"
@@ -89,8 +94,8 @@ def build(rng: random.Random, ws: Path) -> dict:
 
 
 def build_parts(rng: random.Random, ws: Path, evidence: bool, broken_count: int = BROKEN,
-                healthy_count: int = 1) -> dict:
-    families = _families()
+                healthy_count: int = 1, pool=POOL) -> dict:
+    families = _families(pool)
     chosen = rng.sample(sorted(families), broken_count + healthy_count)
     parts = []
     for index, family_id in enumerate(chosen):
@@ -143,10 +148,9 @@ def build_parts(rng: random.Random, ws: Path, evidence: bool, broken_count: int 
 
 
 def probes(rng: random.Random, params: dict) -> list:
-    families = _families()
     out = []
     for part in params["parts"]:
-        family = families[part["family"]]
+        family = _any_family(part["family"])
         part_rng = random.Random(f"{part['family']}:grade:{part['seed']}:{rng.randrange(2**31)}")
         for probe in family.probes(part_rng, part["params"]):
             out.append({"family": part["family"], "service": part["service"], "probe": probe})
@@ -158,7 +162,7 @@ def _part(params: dict, family_id: str) -> dict:
 
 
 def expected(probe: dict, params: dict):
-    family = _families()[probe["family"]]
+    family = _any_family(probe["family"])
     return family.expected(probe["probe"], _part(params, probe["family"])["params"])
 
 
@@ -167,17 +171,15 @@ def _service_dir(ws: Path, part: dict) -> Path:
 
 
 def solve(ws: Path, params: dict) -> None:
-    families = _families()
     for part in params["parts"]:
         if not part["healthy"]:
-            families[part["family"]].solve(_service_dir(ws, part), part["params"])
+            _any_family(part["family"]).solve(_service_dir(ws, part), part["params"])
 
 
 def wrong_fix(ws: Path, params: dict) -> None:
     """Fix two of the broken services properly and ship the tempting fix for the third."""
-    families = _families()
     broken = [p for p in params["parts"] if not p["healthy"]]
     for part in broken[:-1]:
-        families[part["family"]].solve(_service_dir(ws, part), part["params"])
+        _any_family(part["family"]).solve(_service_dir(ws, part), part["params"])
     last = broken[-1]
-    families[last["family"]].wrong_fix(_service_dir(ws, last), last["params"])
+    _any_family(last["family"]).wrong_fix(_service_dir(ws, last), last["params"])

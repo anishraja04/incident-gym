@@ -1,0 +1,83 @@
+{
+  "task": "deep-incident",
+  "seed": 908,
+  "params": {
+    "symptom": "Morning. Several tickets came in after yesterday's deploy. I did not get to the bottom of any of them. Not every report is necessarily a real bug.\n\n1. After Acme Retail's bulk import the export is short by most of the imported events. Nothing errors. We are also about to ship the new app version, which will keep using whatever cursor format the API returns.\n2. The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.\n3. Once a customer uses STAFF25, every later quote from that worker gets the STAFF25 discount too, until the worker restarts. Please fix the promo code handling.\n4. Last night's flash sale sold more units of A1 than we had. Stock showed 0 afterwards, but the orders add up to more than the starting stock. A restock that went in during the sale also seems to have only partly arrived.\n5. Rows from Hanzi Supply come through broken: some names have replacement characters where accented letters should be, and some rows are split into two. It is different every run. Small test files import fine.\n\nUnconfirmed, could not reproduce: Finance says the billing totals do not match bookings. Some orders are booked twice in billing, and a few confirmed orders never show up at all. It started when we moved billing to the other region and the network between them got worse.",
+    "module": "services.timeline.timeline.api",
+    "parts": [
+      {
+        "family": "slow-nightly-job",
+        "service": "analytics",
+        "seed": 88595254,
+        "healthy": false,
+        "params": {
+          "symptom": "The nightly sessions job used to finish in a minute. Since traffic roughly doubled last month it runs for hours and the morning dashboards are empty. Nothing in the code changed.",
+          "module": "analytics.sessions",
+          "gap": 900
+        }
+      },
+      {
+        "family": "lost-update-race",
+        "service": "stock",
+        "seed": 127212027,
+        "healthy": false,
+        "params": {
+          "symptom": "Last night's flash sale sold more units of A1 than we had. Stock showed 0 afterwards, but the orders add up to more than the starting stock. A restock that went in during the sale also seems to have only partly arrived.",
+          "module": "stock.reservations",
+          "workers": 6
+        }
+      },
+      {
+        "family": "cursor-pagination-ties",
+        "service": "timeline",
+        "seed": 427133871,
+        "healthy": false,
+        "params": {
+          "symptom": "After Acme Retail's bulk import the export is short by most of the imported events. Nothing errors. We are also about to ship the new app version, which will keep using whatever cursor format the API returns.",
+          "module": "timeline.api"
+        }
+      },
+      {
+        "family": "shared-settings-mutation",
+        "service": "quoting",
+        "seed": 1101927329,
+        "healthy": false,
+        "params": {
+          "symptom": "Once a customer uses STAFF25, every later quote from that worker gets the STAFF25 discount too, until the worker restarts. Please fix the promo code handling.",
+          "module": "quoting.quote",
+          "pkg": "quoting"
+        }
+      },
+      {
+        "family": "chunked-utf8-stream",
+        "service": "feedsync",
+        "seed": 359459314,
+        "healthy": false,
+        "params": {
+          "symptom": "Rows from Hanzi Supply come through broken: some names have replacement characters where accented letters should be, and some rows are split into two. It is different every run. Small test files import fine.",
+          "module": "feedsync.stream"
+        }
+      },
+      {
+        "family": "cross-service-delivery",
+        "service": "bookings",
+        "seed": 240843273,
+        "healthy": true,
+        "params": {
+          "symptom": "Finance says the billing totals do not match bookings. Some orders are booked twice in billing, and a few confirmed orders never show up at all. It started when we moved billing to the other region and the network between them got worse.",
+          "module": "bookings.publisher",
+          "handler": "billing.handler",
+          "transport": "bookings.transport",
+          "attempts": 5
+        }
+      }
+    ]
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-deep-incident-k92vf8gn",
+  "steps": 18,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 42,
+  "total": 42
+}

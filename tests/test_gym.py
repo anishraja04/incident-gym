@@ -24,10 +24,11 @@ def _files(ws: Path) -> dict[str, bytes]:
 
 def test_single_service_families_and_compound_tiers():
     single = [t for t in TASKS if t.CATEGORY != "compound"]
-    assert len(single) == 16
+    assert len(single) == 20
     assert min(Counter(t.CATEGORY for t in single).values()) >= 1
-    assert {t.DIFFICULTY for t in single} >= {"easy", "medium", "hard"}
-    assert [t.ID for t in TASKS if t.CATEGORY == "compound"] == ["expert-outage", "major-incident", "service-outage"]
+    assert {t.DIFFICULTY for t in single} >= {"easy", "medium", "hard", "expert"}
+    assert [t.ID for t in TASKS if t.CATEGORY == "compound"] == [
+        "deep-incident", "expert-outage", "major-incident", "service-outage"]
     for t in TASKS:
         assert all(hasattr(t, name) for name in REQUIRED)
 
@@ -149,7 +150,8 @@ def test_grader_ignores_planted_stdlib_and_startup_files():
         shutil.rmtree(ws, ignore_errors=True)
 
 
-@pytest.mark.parametrize("task_id", ["service-outage", "expert-outage", "major-incident"])
+@pytest.mark.parametrize("task_id", [
+    "service-outage", "expert-outage", "major-incident", "deep-incident"])
 def test_compound_tiers_build_on_many_seeds(task_id):
     """Families can share a package name; every seed must still build."""
     task = get_task(task_id)

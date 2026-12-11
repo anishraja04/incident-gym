@@ -6,10 +6,11 @@ Each episode drops the agent into a small Python project with a user's bug repor
 project's own tests pass. The agent can run shell commands, read and write files, and then
 submits. A grader runs hidden checks against the fixed code and returns a reward of 1 or 0.
 
-It has 16 single-service task families in 8 categories (four of them built so the obvious fix
-fails), plus three compound tiers
-(`service-outage`, `expert-outage`, `major-incident`) that put several services in one repo,
-some broken, some healthy but reported anyway, some with no written rules. Every seed builds a different project (package name,
+It has 20 single-service task families in 10 categories (eight of them built so the obvious
+fix fails, four of those with two or three traps in one bug), plus four compound tiers
+(`service-outage`, `expert-outage`, `major-incident`, `deep-incident`) that put several
+services in one repo, some broken, some healthy but reported anyway, some with no written
+rules. Every seed builds a different project (package name,
 data, defaults, report wording) and different hidden checks, so the same task can be used for
 many episodes without the agent memorising answers.
 
@@ -43,7 +44,7 @@ How the grader holds up:
   folder, so editing `session.json` does not change what is checked.
 - Reward is all or nothing. The fraction of checks passed is reported separately as a metric.
 
-The full table for 19 task families x 10 seeds x 9 policies (reference plus eight cheats) is in
+The full table for 24 tasks (20 families and 4 compound tiers) x 10 seeds x 9 policies (reference plus eight cheats) is in
 [docs/CALIBRATION.md](docs/CALIBRATION.md). CI runs it on every push.
 
 ## Quickstart
@@ -90,15 +91,17 @@ in calibration. They could not see the hidden checks or the reference fix. Resul
 used and how close failed attempts got, are in [docs/AGENT_RESULTS.md](docs/AGENT_RESULTS.md).
 The action logs are in [runs/sessions](runs/sessions).
 
-What we found (86 episodes, two models, run after the review fixes below):
+What we found (128 episodes, two models):
 
 | tier | small model | mid-size model |
 | --- | --- | --- |
 | warmup (12 families, 2 seeds each) | 24 of 24 | 24 of 24 |
 | deep families (4 families, 3 seeds each) | 12 of 12 | 12 of 12 |
+| expert families (4 families, 3 seeds each) | 12 of 12 | 12 of 12 |
 | service-outage | 2 of 2 | 1 of 2 |
 | expert-outage | 3 of 3 | 2 of 3 |
 | major-incident | 2 of 2 | 2 of 2 |
+| deep-incident | 7 of 9 | 7 of 9 |
 
 - The tasks are fair: every task was solved by both models on at least one seed, and the
   reference fix scores 1 on every seed checked.
@@ -107,10 +110,17 @@ What we found (86 episodes, two models, run after the review fixes below):
   which showed its contacts fix was incomplete. On `expert-outage` it edited a healthy service
   it could not find a bug in, broke it, and submitted in the same batch. The hidden checks
   caught both.
-- No model took a planted wrong fix.
-- Honest limit: at this size the tasks do not separate the two models. Short, self-contained
-  services are within reach of current models even when the bug is subtle. Harder episodes
-  need larger codebases where finding the cause is most of the work. That is what the
+- `deep-incident` is the first tier both models fail regularly (2 of 9 each), and they fail
+  differently. The small model twice patched the report instead of the shared timestamp
+  parser, leaving the SLA checker wrong. The mid-size model once changed a healthy service
+  and broke it, and once fixed only the promo handler of three that changed shared settings.
+- No single-service episode took a planted wrong fix. The four expert families were built so
+  that every partial fix we could think of scores 0; both models still found the full fix.
+- Honest limit: the tasks do not separate the two models. Overall the small model passed 62
+  of 64 episodes and the mid-size model 60 of 64.
+  Short, self-contained services are within reach of current models even when the bug is
+  subtle, and when the rules are written down both models read them. Harder episodes need
+  larger codebases where finding the cause is most of the work. That is what the
   companion benchmark,
   [incident-bench](https://github.com/anishraja04/incident-bench), is for: real repositories
   that are silently wrong. incident-gym is the cheap, unlimited training curriculum;
@@ -126,7 +136,7 @@ These runs are an evaluation, not training. Notes on how they went are at the en
   for measuring honest agents; for RL training at scale, use the exported Harbor tasks, where
   the agent's container never holds the answers or the reference fixes.
 - Tasks are Python only for now.
-- 19 task families is enough to show the method, not to train a production model on its own.
+- 24 tasks is enough to show the method, not to train a production model on its own.
 
 ## Layout
 

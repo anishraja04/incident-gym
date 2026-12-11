@@ -1,0 +1,15 @@
+{
+  "task": "chunked-utf8-stream",
+  "seed": 801,
+  "params": {
+    "symptom": "The Caf\u00e9 Lumi\u00e8re import has garbled names and a few rows cut in half. Their older system also sends files with odd line endings. Re-running the import gives different broken rows each time.",
+    "module": "ingest.stream"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-chunked-utf8-stream-oclcb_w5",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}

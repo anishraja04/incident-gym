@@ -1,0 +1,15 @@
+{
+  "task": "chunked-utf8-stream",
+  "seed": 802,
+  "params": {
+    "symptom": "Rows from M\u00fcller GmbH come through broken: some names have replacement characters where accented letters should be, and some rows are split into two. It is different every run. Small test files import fine.",
+    "module": "partnerfeed.stream"
+  },
+  "workspace": "C:\\Users\\<user>\\AppData\\Local\\Temp\\igym-chunked-utf8-stream-occvl8jm",
+  "steps": 4,
+  "max_steps": 40,
+  "done": true,
+  "reward": 1.0,
+  "passed": 8,
+  "total": 8
+}
