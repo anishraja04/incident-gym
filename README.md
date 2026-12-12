@@ -1,6 +1,7 @@
 # incident-gym
 
-An RL environment for training and testing coding agents on production bugs.
+An RL environment and evaluation for long-horizon coding agents: training and testing frontier
+models on production bugs, with hidden checks that reward hacking cannot pass.
 
 Each episode drops the agent into a small Python project with a user's bug report. The
 project's own tests pass. The agent can run shell commands, read and write files, and then
